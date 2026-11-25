@@ -43,8 +43,24 @@ timeout 10 fastboot getvar version 2>&1 | grep -q "version:" || sleep 5
 # 2. iOS 系統映像進手機記憶體
 if [ "$SYS" != none ]; then
 	T0=$(date +%s)
-	timeout 10 fastboot oem ramdisk 2>&1 | grep -q OKAY || { echo "darwin: loader 拒絕（記憶體視窗？）"; exit 1; }
-	timeout 1800 fastboot stage "$SYS" 2>&1 | grep -q OKAY || { echo "darwin: 系統映像上傳失敗"; exit 1; }
+	# (2.6 GB over USB is not checked on its way and now and then arrives damaged: the loader's FNV-1a of what it got is
+	# compared with the file's, scripts/image-fnv.sh, and a damaged one is sent again, up to three times)
+	want=$("$REPO/scripts/image-fnv.sh" "$SYS" 2>/dev/null || true)
+	for try in 1 2 3; do
+		timeout 10 fastboot oem ramdisk 2>&1 | grep -q OKAY || { echo "darwin: loader 拒絕（記憶體視窗？）"; exit 1; }
+		timeout 1800 fastboot stage "$SYS" 2>&1 | grep -q OKAY || { echo "darwin: 系統映像上傳失敗"; exit 1; }
+		have=$(timeout 120 fastboot oem ramdisk fnv 2>&1 | sed -n 's/^(bootloader) fnv \([0-9a-f]*\).*/\1/p')
+		if [ -z "$want" ] || [ -z "$have" ]; then
+			echo "darwin: 系統映像沒有比對（$([ -z "$have" ] && echo '這個 loader 沒有 oem ramdisk fnv' || echo '本機的校驗碼算不出來')）"
+			break
+		fi
+		if [ "$have" = "$want" ]; then
+			echo "darwin: 系統映像完整（FNV $have）"
+			break
+		fi
+		echo "darwin: 系統映像傳壞了（收到 $have，應為 $want），重傳（第 $try 次）"
+		[ "$try" -lt 3 ] || { echo "darwin: 連續三次傳壞：檢查 USB 線再試"; exit 1; }
+	done
 	echo "darwin: 系統映像 $(( $(stat -f %z "$SYS") / 1048576 )) MB 上傳完成，$(( $(date +%s) - T0 )) 秒"
 fi
 

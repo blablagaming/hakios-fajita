@@ -203,8 +203,21 @@ fi
 # --- 3. the system image ----------------------------------------------------------------------------------------------
 to_loader
 say "3. sending the system image (2.6 GB, about a minute) and writing it into darwin (about two)"
-fbq oem ramdisk >/dev/null || die "the loader would not take the system image ($FB_OUT)"
-fb stage "$K/userland/system.apfs" >/dev/null || die "sending the system image failed"
+# (2.6 GB over USB is not checked on its way and now and then arrives damaged: the loader's FNV-1a of what it got is
+# compared with the file's before anything is written, and a damaged one is sent again, up to three times)
+want=$("$D/scripts/image-fnv.sh" "$K/userland/system.apfs" 2>/dev/null || true)
+for try in 1 2 3; do
+	fbq oem ramdisk >/dev/null || die "the loader would not take the system image ($FB_OUT)"
+	fb stage "$K/userland/system.apfs" >/dev/null || die "sending the system image failed"
+	have=
+	if fb oem ramdisk fnv >/dev/null; then
+		have=$(printf '%s\n' "$FB_OUT" | sed -n 's/^(bootloader) fnv \([0-9a-f]*\).*/\1/p')
+	fi
+	[ -n "$want" ] && [ -n "$have" ] && [ "$have" != "$want" ] || break
+	say "   it arrived damaged (FNV $have, not $want): sent again"
+	[ "$try" -lt 3 ] || die "the system image arrived damaged three times: try another USB cable or port, then ./install.sh again"
+done
+[ -n "$have" ] && [ "$have" = "$want" ] && say "   it arrived whole (FNV $have)"
 rc=0; fb oem darwinput "$(date +%s)" >/dev/null || rc=$?
 loader_log "$T/darwinput.log" || true
 cat "$T/darwinput.log" >> "$LOG" 2>/dev/null || true
