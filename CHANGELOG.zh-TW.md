@@ -3,6 +3,20 @@
 HakiOS for OnePlus 6T 的每一個版本。完整說明（含各版已知問題）在 [`releases/`](releases/) 與
 [Releases 頁面](https://github.com/kiwiiiii-eth/hakios-fajita/releases)。[English](CHANGELOG.md)
 
+## [0.8.5-beta] — 2026-11-29
+
+### 變更
+- **iOS 直接從手機的儲存空間啟動**（`FLASHROOT=1`，預設）：系統映像就在 `darwin` 裡使用（`/dev/ufs_darwin_sys`、`root_ufs=ufs_darwin_sys`），不再每次開機讀進記憶體。8 GB 版的 iOS 可用記憶體約 5.3 GB（以前 2.7 GB），開機少 20 秒。
+- **每一款 6T 都用同一種方式安裝**：`./install.sh` 把系統映像分成每段 512 MB 寫入、由 loader 逐段讀回，並說出偵測到哪一款 6T（RAM、容量）、這種配置測到什麼程度。`FLASHROOT=0` 維持 0.8.1 的做法。
+
+### 修正
+- **6 GB 版可以安裝了**（[#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)）：以前記憶體放不下整個映像，現在不用放進去。
+- **Wi‑Fi 能連群組金鑰用 TKIP 的路由器**（「WPA/WPA2 混合」）：驅動回報支援 TKIP，Wi‑Fi 層也能裝 TKIP 群組金鑰。
+- `./run.sh` 會比對經 USB 傳過去的系統映像（FNV-1a），傳壞了就重傳。
+
+### 新增
+- 安裝出錯時說得更清楚：loader 會說映像需要多少、有多少（可用空間、記憶體視窗、RAM），並把記憶體配置寫進紀錄。
+
 ## [0.8.1-beta] — 2026-11-25
 
 ### 修正

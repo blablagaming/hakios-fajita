@@ -3,6 +3,26 @@
 Every release of HakiOS for the OnePlus 6T. The full notes, with the known issues of each, are in [`releases/`](releases/)
 and on the [releases page](https://github.com/kiwiiiii-eth/hakios-fajita/releases). [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.8.5-beta] — 2026-11-29
+
+### Changed
+- **iOS starts from the phone's storage** (`FLASHROOT=1`, the default): the system image is used where it lies in
+  `darwin` (`/dev/ufs_darwin_sys`, `root_ufs=ufs_darwin_sys`), not read into memory at every start. About 5.3 GB of
+  memory for iOS on an 8 GB phone (2.7 GB before), and 20 seconds less at the start.
+- **Every 6T installs alike**: `./install.sh` writes the system image in pieces of 512 MB, each read back by the loader,
+  and says which 6T it found (RAM, storage) and how far that configuration is tested. `FLASHROOT=0` keeps 0.8.1's way.
+
+### Fixed
+- **The 6 GB model can install** ([#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)): its memory did not hold
+  the whole image; it does not have to now.
+- **Wi‑Fi joins routers whose group key is TKIP** ("WPA/WPA2 mixed"): the driver says it can do TKIP, and the Wi‑Fi layer
+  takes the TKIP group key.
+- `./run.sh` checks the system image it sent over USB (FNV-1a) and sends it again when damaged.
+
+### Added
+- Clearer install errors: the loader says what the image needs and what there is (room, memory window, RAM), and its
+  memory map goes into the log.
+
 ## [0.8.1-beta] — 2026-11-25
 
 ### Fixed
