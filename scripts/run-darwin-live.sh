@@ -41,6 +41,13 @@ if [ -z "$FRESH" ] || [ "$(state)" != loader ]; then
 fi
 timeout 10 fastboot getvar version 2>&1 | grep -q "version:" || sleep 5
 
+# MEMTOP=ADDR（測試，issue #4）：loader 把 ADDR 以上的記憶體當作不存在（hex，不加 0x），在 8 GB 這支上模擬較小的 RAM；
+# 1cc000000 是 6 GB 版的記憶體範圍（RAM 到 0x200000000，U-Boot 佔頂端 832 MB）。要在選記憶體範圍（第一個 oem ramdisk）之前
+if [ -n "${MEMTOP:-}" ]; then
+	timeout 10 fastboot oem memtop "$MEMTOP" 2>&1 | grep -q OKAY || { echo "darwin: loader 不接受 oem memtop（舊 loader，或記憶體範圍已經選好）"; exit 1; }
+	echo "darwin: MEMTOP=$MEMTOP（模擬較小的 RAM）"
+fi
+
 # 2. iOS 系統映像進手機記憶體（SYS=darwin：loader 自己從 darwin 分區讀，不經 USB；先用 oem darwinput 寫進去）
 if [ "$SYS" = darwin ]; then
 	T0=$(date +%s)
