@@ -7,12 +7,10 @@ OPiOS (OP for OnePlus): iOS 16.5 on a OnePlus 6T, two ways: **from the Mac** (`.
 
 ## 1. What you need
 
-| | |
-|---|---|
-| Phone | A **OnePlus 6T** (fajita; not the 6, not the T-Mobile 6T) with an **unlocked bootloader**, running OxygenOS; any of its configurations ([which 6T](#which-6t)) |
-| Mac | Apple silicon (tested) or Intel (untried), with [Homebrew](https://brew.sh): `brew install python sevenzip zstd coreutils android-platform-tools` |
-| iOS | Apple's **iOS 16.5 IPSW for iPhone X** (iPhone10,3/10,6, build 20F66, 6.2 GB), downloaded by you, e.g. from https://ipsw.me/iPhone10,3 |
-| Space | About **15 GB** free, and a USB cable |
+- **Phone** — A **OnePlus 6T** (fajita; not the 6, not the T-Mobile 6T) with an **unlocked bootloader**, running OxygenOS; any of its configurations ([which 6T](#which-6t))
+- **Mac** — Apple silicon (tested) or Intel (untried), with [Homebrew](https://brew.sh): `brew install python sevenzip zstd coreutils android-platform-tools`
+- **iOS** — Apple's **iOS 16.5 IPSW for iPhone X** (iPhone10,3/10,6, build 20F66, 6.2 GB), downloaded by you, e.g. from https://ipsw.me/iPhone10,3
+- **Space** — About **15 GB** free, and a USB cable
 
 ### Which 6T
 
@@ -20,12 +18,14 @@ Every configuration installs the same way: `./install.sh` writes the system imag
 the phone starts iOS from its storage, as an iPhone does, without reading the 2.6 GB into memory first. It tells which
 6T it is at its first step (`the phone: 8 GB RAM, 128 GB storage: ...`); nothing to choose.
 
-| Configuration | Tested | Memory iOS has | `./run.sh` (from the Mac) |
-|---|---|---|---|
-| 8 GB / 128 GB | ✅ on our phone | about 5.3 GB | ✅ |
-| 8 GB / 256 GB | ⚪ not yet | about 5.3 GB | ✅ expected |
-| 6 GB / 128 GB | 🟡 on an 8 GB phone held to a 6 GB one's memory ([#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)) | about 3.3 GB | ❌ the system image does not fit in its memory: install it instead |
-| 10 GB / 256 GB (McLaren Edition) | ⚪ not yet | about 5.9 GB | ✅ expected |
+| Configuration | Tested | Memory iOS has |
+|---|---|---|
+| 8 GB / 128 GB | ✅ on our phone | about 5.3 GB |
+| 8 GB / 256 GB | ⚪ not yet | about 5.3 GB |
+| 6 GB / 128 GB | 🟡 on an 8 GB phone held to a 6 GB one's memory ([#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)) | about 3.3 GB |
+| 10 GB / 256 GB (McLaren Edition) | ⚪ not yet | about 5.9 GB |
+
+`./run.sh` (booting from the Mac) works on the 8 and 10 GB models; a 6 GB one has no room in memory for it: install it instead.
 
 `FLASHROOT=0 ./install.sh` (not on a 6 GB phone) keeps Beta 0.8.1's way: the system image read into memory at each start
 (iOS then has about 2.7 GB on an 8 GB phone). If yours is one we have not tried, please tell us how it went in an
@@ -68,7 +68,7 @@ and the phone goes back to the fastboot screen. Nothing on the phone is kept: ea
 | 3 | Sends the iOS system image (2.6 GB) in pieces of 512 MB, writes each into darwin and reads it back (about 3 minutes). From then on the phone starts iOS from it where it lies |
 | 4 | Puts HakiOS's boot image into the slot Android does not use and makes that slot active. Android's slot is not touched |
 
-Then the phone starts iOS: a boot screen with a progress bar for about 20 seconds, the lock screen within a few minutes.
+Then the phone starts iOS from its power button, from the system image where it lies in darwin: the lock screen within a few minutes.
 What iOS keeps (`/private/var`) is on the phone at once; shut down and restart from iOS work as on an iPhone, and a forced
 restart is safe (the volume is journaled).
 
@@ -76,7 +76,7 @@ Options: `TARGET=a|b` the slot; `EXTRA="gnss=1"` more kernel arguments; `DEBUG=1
 
 ## 5. Update, switch, remove
 
-| Command | |
+| Command | What it does |
 |---|---|
 | `./install.sh` again | Updates an install: steps 3 and 4 only, nothing is erased |
 | `./switch.sh android` / `./switch.sh hakios` | Starts Android / HakiOS from then on |
@@ -84,16 +84,14 @@ Options: `TARGET=a|b` the slot; `EXTRA="gnss=1"` more kernel arguments; `DEBUG=1
 
 ## What to try
 
-| | |
-|---|---|
-| Wi‑Fi, SSH | Settings → Wi‑Fi, then from the Mac on the same network: `ssh -i work/hakios-xnu-kernel/ssh/client_ed25519 root@<the phone's address>` (`neofetch` greets you) |
-| Cellular data | With a SIM and Wi‑Fi off; Settings → Cellular. Read the release notes' "Cellular data: before you use it": tested with one carrier only, and it uses your plan |
-| Personal Hotspot | Settings → Personal Hotspot → Allow Others to Join, or Control Center. Devices on it use your cellular data |
-| Sound | Ringtones, YouTube in Safari, the volume buttons; Voice Memos records (the speaker is limited to −20 dBFS) |
-| Bluetooth | Pair a Mac, AirPods or a BLE keyboard (Settings → Bluetooth). With `run.sh`, pair again every run |
-| Cameras | The Camera app: the main camera and the front one, photos and videos |
-| TrollStore | On the home screen; install an IPA from Files or Safari |
-| Location | `gnss=1` (experimental): outdoors, Google Maps in Safari (Apple Maps needs an activated device) |
+- **Wi‑Fi, SSH** — Settings → Wi‑Fi, then from the Mac on the same network: `ssh -i work/hakios-xnu-kernel/ssh/client_ed25519 root@<the phone's address>` (`neofetch` greets you)
+- **Cellular data** — With a SIM and Wi‑Fi off; Settings → Cellular. Read the release notes' "Cellular data: before you use it": tested with one carrier only, and it uses your plan
+- **Personal Hotspot** — Settings → Personal Hotspot → Allow Others to Join, or Control Center. Devices on it use your cellular data
+- **Sound** — Ringtones, YouTube in Safari, the volume buttons; Voice Memos records (the speaker is limited to −20 dBFS)
+- **Bluetooth** — Pair a Mac, AirPods or a BLE keyboard (Settings → Bluetooth). With `run.sh`, pair again every run
+- **Cameras** — The Camera app: the main camera and the front one, photos and videos
+- **TrollStore** — On the home screen; install an IPA from Files or Safari
+- **Location** — `gnss=1` (experimental): outdoors, Google Maps in Safari (Apple Maps needs an activated device)
 
 ## Known issues
 
@@ -123,24 +121,24 @@ OPiOS（OP 是 OnePlus 的縮寫）讓 OnePlus 6T 跑 iOS 16.5，兩種用法：
 
 ## 1. 需要準備
 
-| | |
-|---|---|
-| 手機 | **已解鎖 bootloader 的 OnePlus 6T**（fajita，不是 6，也不是 T-Mobile 版 6T），系統是 OxygenOS；任何一種配置都可以（[機型配置](#機型配置)） |
-| Mac | Apple Silicon（已測）或 Intel（未實測），裝好 [Homebrew](https://brew.sh) 後執行 `brew install python sevenzip zstd coreutils android-platform-tools` |
-| iOS | 自己下載的 **iPhone X iOS 16.5 IPSW**（iPhone10,3/10,6，20F66，6.2 GB），例如 https://ipsw.me/iPhone10,3 |
-| 空間 | 約 **15 GB**，以及一條 USB 線 |
+- **手機** — **已解鎖 bootloader 的 OnePlus 6T**（fajita，不是 6，也不是 T-Mobile 版 6T），系統是 OxygenOS；任何一種配置都可以（[機型配置](#機型配置)）
+- **Mac** — Apple Silicon（已測）或 Intel（未實測），裝好 [Homebrew](https://brew.sh) 後執行 `brew install python sevenzip zstd coreutils android-platform-tools`
+- **iOS** — 自己下載的 **iPhone X iOS 16.5 IPSW**（iPhone10,3/10,6，20F66，6.2 GB），例如 https://ipsw.me/iPhone10,3
+- **空間** — 約 **15 GB**，以及一條 USB 線
 
 ### 機型配置
 
 每一種配置的安裝方式都一樣：`./install.sh` 把系統映像分成每段 512 MB 寫進 darwin，手機像 iPhone 一樣直接從儲存空間啟動 iOS，
 不會先把 2.6 GB 讀進記憶體。它第一步就會說出這是哪一款（`the phone: 8 GB RAM, 128 GB storage: ...`），不用自己選。
 
-| 配置 | 測試狀況 | iOS 可用的記憶體 | `./run.sh`（從 Mac 開機） |
-|---|---|---|---|
-| 8 GB／128 GB | ✅ 我們的手機實測 | 約 5.3 GB | ✅ |
-| 8 GB／256 GB | ⚪ 還沒有人測 | 約 5.3 GB | ✅ 應該可以 |
-| 6 GB／128 GB | 🟡 用 8 GB 手機限制成 6 GB 的記憶體來測（[#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)） | 約 3.3 GB | ❌ 記憶體放不下系統映像，請改用安裝 |
-| 10 GB／256 GB（McLaren 版） | ⚪ 還沒有人測 | 約 5.9 GB | ✅ 應該可以 |
+| 配置 | 測試狀況 | iOS 可用的記憶體 |
+|---|---|---|
+| 8 GB／128 GB | ✅ 我們的手機實測 | 約 5.3 GB |
+| 8 GB／256 GB | ⚪ 還沒有人測 | 約 5.3 GB |
+| 6 GB／128 GB | 🟡 用 8 GB 手機限制成 6 GB 的記憶體來測（[#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)） | 約 3.3 GB |
+| 10 GB／256 GB（McLaren 版） | ⚪ 還沒有人測 | 約 5.9 GB |
+
+`./run.sh`（從 Mac 開機）可用在 8 GB 和 10 GB 版；6 GB 版的記憶體放不下，請改用安裝。
 
 `FLASHROOT=0 ./install.sh`（6 GB 版不行）維持 Beta 0.8.1 的做法：每次開機把系統映像讀進記憶體（8 GB 版的 iOS 約有 2.7 GB）。
 如果你的配置我們還沒測過，歡迎開 [issue](https://github.com/kiwiiiii-eth/hakios-fajita/issues) 告訴我們結果，附上 `~/HakiOS-6T-backup/<序號>/logs/`。
@@ -180,14 +178,14 @@ EXTRA="island=1" ./run.sh      # 動態島；EXTRA="gnss=1"：數據機 GPS（�
 | 3 | 把 iOS 系統映像（2.6 GB）分成每段 512 MB 送出，逐段寫進 darwin 並讀回（約 3 分鐘）。之後手機就直接從這份映像啟動 iOS |
 | 4 | 把 HakiOS 的開機映像刷進 Android 沒在用的 slot，並設為使用中。Android 那個 slot 完全不動 |
 
-之後按電源鍵就進 iOS：約 20 秒有進度條的開機畫面，幾分鐘內出現鎖定畫面。iOS 寫的資料（`/private/var`）直接存在手機上；
+之後按電源鍵就進 iOS（直接從 darwin 裡的系統映像啟動），幾分鐘內出現鎖定畫面。iOS 寫的資料（`/private/var`）直接存在手機上；
 iOS 裡的關機、重新開機都能用，強制重開也安全（磁碟區有日誌）。
 
 其他選項：`TARGET=a|b` 指定 slot；`EXTRA="gnss=1"` 加核心參數；`DEBUG=1` 在開機畫面顯示 loader 記錄。
 
 ## 5. 更新、切換、移除
 
-| 指令 | |
+| 指令 | 做什麼 |
 |---|---|
 | 再跑一次 `./install.sh` | 更新已安裝的版本：只做步驟 3、4，不清任何資料 |
 | `./switch.sh android`／`./switch.sh hakios` | 之後開機進 Android／HakiOS |
@@ -195,16 +193,14 @@ iOS 裡的關機、重新開機都能用，強制重開也安全（磁碟區有�
 
 ## 可以試什麼
 
-| | |
-|---|---|
-| Wi‑Fi、SSH | 「設定 → Wi‑Fi」連上網路，再從同網路的 Mac：`ssh -i work/hakios-xnu-kernel/ssh/client_ed25519 root@<手機 IP>`（會看到 neofetch） |
-| 行動數據 | 插 SIM 卡、關掉 Wi‑Fi；「設定 → 行動服務」。使用前請先看版本說明的「行動數據：使用前請先看」：只測過一家電信商，而且會用到你的流量 |
-| 個人熱點 | 「設定 → 個人熱點 → 允許其他人加入」或控制中心。連上的裝置會用到你的行動數據 |
-| 聲音 | 鈴聲、Safari 裡的 YouTube、音量鍵；語音備忘錄能錄音（喇叭限制在 −20 dBFS） |
-| 藍牙 | 配對 Mac、AirPods 或 BLE 鍵盤（設定 → 藍牙）。用 `run.sh` 時每一輪都要重新配對 |
-| 相機 | 相機 App 的主鏡頭與前鏡頭，能拍照、錄影 |
-| TrollStore | 在主畫面上；可從「檔案」或 Safari 安裝 IPA |
-| 定位 | `gnss=1`（實驗中）：到戶外用 Safari 開 Google 地圖（Apple 地圖需要已啟用的裝置） |
+- **Wi‑Fi、SSH** — 「設定 → Wi‑Fi」連上網路，再從同網路的 Mac：`ssh -i work/hakios-xnu-kernel/ssh/client_ed25519 root@<手機 IP>`（會看到 neofetch）
+- **行動數據** — 插 SIM 卡、關掉 Wi‑Fi；「設定 → 行動服務」。使用前請先看版本說明的「行動數據：使用前請先看」：只測過一家電信商，而且會用到你的流量
+- **個人熱點** — 「設定 → 個人熱點 → 允許其他人加入」或控制中心。連上的裝置會用到你的行動數據
+- **聲音** — 鈴聲、Safari 裡的 YouTube、音量鍵；語音備忘錄能錄音（喇叭限制在 −20 dBFS）
+- **藍牙** — 配對 Mac、AirPods 或 BLE 鍵盤（設定 → 藍牙）。用 `run.sh` 時每一輪都要重新配對
+- **相機** — 相機 App 的主鏡頭與前鏡頭，能拍照、錄影
+- **TrollStore** — 在主畫面上；可從「檔案」或 Safari 安裝 IPA
+- **定位** — `gnss=1`（實驗中）：到戶外用 Safari 開 Google 地圖（Apple 地圖需要已啟用的裝置）
 
 ## 已知問題
 

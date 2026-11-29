@@ -33,53 +33,72 @@ flashing anything.
 
 ## Highlights
 
-| | |
-|---|---|
-| 📱 **iOS 16.5** | Lock screen, home screen, Settings, Safari, Camera, Notes, Voice Memos and the other built-in apps |
-| 🔌 **Starts like a phone** | The power button, a 20-second boot screen, then iOS; shut down and restart from iOS |
-| 🌐 **Online** | Wi‑Fi (5 GHz, about 100 Mbps) and cellular data through iOS's own Settings → Cellular |
-| 📡 **Personal Hotspot** | From Settings or Control Center, as on an iPhone |
-| 🎧 **Sound and Bluetooth** | Speaker, microphone, AirPods Pro 2, BLE keyboards |
-| 📷 **Cameras** | Main (autofocus, stabiliser) and front |
-| 💾 **Your data stays** | A 20 GB volume on the phone; back to Android with `./switch.sh android` |
+- 📱 **iOS 16.5** — Lock screen, home screen, Settings, Safari, Camera, Notes, Voice Memos and the other built-in apps
+- 🔌 **Starts like a phone** — The power button, then iOS, started from the phone's storage; shut down and restart from iOS
+- 🌐 **Online** — Wi‑Fi (5 GHz, about 100 Mbps) and cellular data through iOS's own Settings → Cellular
+- 📡 **Personal Hotspot** — From Settings or Control Center, as on an iPhone
+- 🎧 **Sound and Bluetooth** — Speaker, microphone, AirPods Pro 2, BLE keyboards
+- 📷 **Cameras** — Main (autofocus, stabiliser) and front
+- 💾 **Your data stays** — A 20 GB volume on the phone; back to Android with `./switch.sh android`
 
 ## Status
 
 As seen on the phone in November 2026 (Beta 0.8.5). ✅ works · 🟡 partly · ❌ not yet.
 Every driver behind these, and how the 6T compares with upstream's phone: [Hardware support](docs/hardware.md).
 
-| | Feature | | Notes |
-|---|---|:---:|---|
-| **System** | Boot, home screen, built-in apps | ✅ | From the power button once installed; Android kept in its own slot |
-| | Shut down, restart, storage | ✅ | A restart takes under a minute; a 20 GB data volume |
-| | Clock and time zone | ✅ | Kept while off; the time zone from the cellular network |
-| **Display** | Touch, buttons, brightness | ✅ | Touch read 120 times a second |
-| | GPU | ✅ | Adreno 630, OpenGL ES 3.2 (Mesa), up to 60 fps |
-| | Smooth scrolling | 🟡 | 55–60 fps, about one frame in 25 late |
-| **Connectivity** | Wi‑Fi | ✅ | WPA2, 2.4 and 5 GHz; known networks joined again |
-| | Cellular data | ✅ | iOS's own, IPv4 and IPv6. Tested on FarEasTone (Taiwan) only |
-| | Personal Hotspot | ✅ | 2.4 or 5 GHz (Maximize Compatibility); up to 54 Mbps (802.11g/a) |
-| | Bluetooth | ✅ | Pairings kept; AirPods Pro 2 and BLE keyboards |
-| | Location (GPS) | 🟡 | Experimental (`gnss=1`): satellites tracked, Safari gets a position |
-| | Calls, SMS, USB to a computer | ❌ | Data only; USB only for the boot loader |
-| **Audio** | Speaker, microphone | ✅ | The speaker capped at −20 dBFS to protect it |
-| **Hardware** | Battery, charging | ✅ | Charges at 1 A from USB |
-| | Vibration, flashlight, temperature guard | ✅ | 21 sensors; CPU and GPU slow down when hot |
-| | Cameras | 🟡 | Main and front, about 30 fps; the second rear camera not yet |
-| | Fingerprint, motion and light sensors | ❌ | Not started |
-| **Apple services** | App Store, Apple ID, iCloud, Apple Maps | ❌ | Need an activated device; not a goal |
+**System**
+
+| Feature | Status | Notes |
+|---|:---:|---|
+| Boot, home screen, built-in apps | ✅ | From the power button once installed; Android kept in its own slot |
+| Shut down, restart, storage | ✅ | A restart takes under a minute; a 20 GB data volume |
+| Clock and time zone | ✅ | Kept while off; the time zone from the cellular network |
+
+**Display**
+
+| Feature | Status | Notes |
+|---|:---:|---|
+| Touch, buttons, brightness | ✅ | Touch read 120 times a second |
+| GPU | ✅ | Adreno 630, OpenGL ES 3.2 (Mesa), up to 60 fps |
+| Smooth scrolling | 🟡 | 55–60 fps, about one frame in 25 late |
+
+**Connectivity**
+
+| Feature | Status | Notes |
+|---|:---:|---|
+| Wi‑Fi | ✅ | WPA2, 2.4 and 5 GHz; known networks joined again |
+| Cellular data | ✅ | iOS's own, IPv4 and IPv6. Tested on FarEasTone (Taiwan) only |
+| Personal Hotspot | ✅ | 2.4 or 5 GHz (Maximize Compatibility); up to 54 Mbps (802.11g/a) |
+| Bluetooth | ✅ | Pairings kept; AirPods Pro 2 and BLE keyboards |
+| Location (GPS) | 🟡 | Experimental (`gnss=1`): satellites tracked, Safari gets a position |
+| Calls, SMS, USB to a computer | ❌ | Data only; USB only for the boot loader |
+
+**Audio**
+
+| Feature | Status | Notes |
+|---|:---:|---|
+| Speaker, microphone | ✅ | The speaker capped at −20 dBFS to protect it |
+
+**Hardware**
+
+| Feature | Status | Notes |
+|---|:---:|---|
+| Battery, charging | ✅ | Charges at 1 A from USB |
+| Vibration, flashlight, temperature guard | ✅ | 21 sensors; CPU and GPU slow down when hot |
+| Cameras | 🟡 | Main and front, about 30 fps; the second rear camera not yet |
+| Fingerprint, motion and light sensors | ❌ | Not started |
+
+**Apple services**
+
+| Feature | Status | Notes |
+|---|:---:|---|
+| App Store, Apple ID, iCloud, Apple Maps | ❌ | Need an activated device; not a goal |
 
 ## Get started
 
 You need a **OnePlus 6T** (fajita) with an **unlocked bootloader**, a **Mac** with [Homebrew](https://brew.sh), Apple's
 **iOS 16.5 IPSW for iPhone X** (build 20F66, downloaded by you) and about 15 GB of free disk. Get
 `hakios-6t-v0.8.5-beta.tar.gz` from the [latest release](https://github.com/kiwiiiii-eth/hakios-fajita/releases/latest):
-
-> [!NOTE]
-> Every 6T configuration installs the same way: iOS starts from the phone's storage, as on an iPhone, so the 6 GB
-> model has room too. Tested on the **8 GB / 128 GB** model; the 6 GB model is tried on an 8 GB phone held to its
-> memory, and the others are untested. See [which 6T](beta/README.md#which-6t).
-
 
 ```sh
 brew install python sevenzip zstd coreutils android-platform-tools
@@ -88,6 +107,8 @@ tar xzf hakios-6t-v0.8.5-beta.tar.gz && cd hakios-6t-v0.8.5-beta
 ./run.sh        # try it from the Mac: nothing is flashed
 ./install.sh    # or install it: the phone then starts iOS by itself
 ```
+
+Works on every 6T (6, 8 or 10 GB): `./install.sh` tells which one it is. See [which 6T](beta/README.md#which-6t).
 
 > [!WARNING]
 > **The first `./install.sh` erases Android's data** (apps, photos, accounts) to make room for iOS. It backs up what it
@@ -114,14 +135,12 @@ is iOS's own `launchd`, daemons and SpringBoard. Installing adds one partition, 
 
 ## Documentation
 
-| | |
-|---|---|
-| [Install guide](beta/README.md) | The test kit: setup, run, install, update, uninstall, what to try |
-| [How it boots](docs/how-it-boots.md) | The two ways to boot, the storage layout, what is written to the phone |
-| [Hardware support](docs/hardware.md) | Every part of the phone, its driver, and upstream's phone beside it |
-| [The hard parts](docs/hard-parts.md) | The bugs that took longest, for the next Snapdragon 845 port |
-| [Building from source](docs/building.md) | The repositories, the build, the firmware and U-Boot |
-| [Changelog](CHANGELOG.md) | What changed in each release |
+- [Install guide](beta/README.md) — The test kit: setup, run, install, update, uninstall, what to try
+- [How it boots](docs/how-it-boots.md) — The two ways to boot, the storage layout, what is written to the phone
+- [Hardware support](docs/hardware.md) — Every part of the phone, its driver, and upstream's phone beside it
+- [The hard parts](docs/hard-parts.md) — The bugs that took longest, for the next Snapdragon 845 port
+- [Building from source](docs/building.md) — The repositories, the build, the firmware and U-Boot
+- [Changelog](CHANGELOG.md) — What changed in each release
 
 ## Support
 
