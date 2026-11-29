@@ -9,19 +9,23 @@
 #   ISLAND=1 ./install.sh        the Dynamic Island: SpringBoard takes the phone for one with an island (an iPhone 14
 #                                Pro's top), the notch-like pill at the top of the screen; ISLAND=0 (or none) the
 #                                iPhone X's notch as before. Run again with the other to change it (steps 3 and 4)
+#   FLASHROOT=0 ./install.sh     Beta 0.8.1's way, where the phone's memory has room (not a 6 GB one): the system image
+#                                read into memory at boot, instead of iOS started from storage (FLASHROOT=1, the default)
 #
 # What it does, saying each step before it; the ones that change the phone are marked *:
 #   1.  the phone's partition table and boot, dtbo and vbmeta of both slots, read twice, are kept the first time in
-#       ~/HakiOS-6T-backup/<serial>/ (never overwritten: uninstall.sh puts the phone back from it)
+#       ~/HakiOS-6T-backup/<serial>/ (never overwritten: uninstall.sh puts the phone back from it); which 6T it is
+#       (its RAM and storage) is said
 #   2*  if the phone has no partition darwin: one is made of the last GIB GiB of userdata. ANDROID'S DATA IS ERASED
 #       (fastboot -w; Android starts as new). You type ERASE first; the loader writes the table only if it changes
 #       nothing but userdata's end and darwin (xnuloader/gpt.c), and reads it back.
-#   3*  the iOS system image (2.6 GB, built by ./setup.sh) is written into darwin and read back (about 3 minutes)
+#   3*  the iOS system image (2.6 GB, built by ./setup.sh) is written into darwin in pieces of 512 MB, each read back
+#       (about 3 minutes): every configuration of the 6T goes the same way
 #   4*  HakiOS's boot image goes into the boot partition of its slot, that slot's dtbo and vbmeta become those of the
 #       slot Android uses, and the slot is made active. Android stays whole in its own slot: ./switch.sh android
 #
-# Afterwards the phone starts iOS from its power button. /private/var (settings, Wi-Fi networks, what apps keep) is
-# kept in darwin across restarts. Back to Android: ./switch.sh android; HakiOS off the phone: ./uninstall.sh.
+# Afterwards the phone starts iOS from its power button, from the system image in darwin as it lies (nothing read into
+# memory first). /private/var (settings, Wi-Fi networks, what apps keep) is kept in darwin across restarts. Back to Android: ./switch.sh android; HakiOS off the phone: ./uninstall.sh.
 #
 # For re-testing a phone that had darwin: EXPECT_DARWIN=FIRST..LAST stops unless darwin is, or would be made,
 # exactly those blocks; ERASE_ANDROID_DATA=yes answers step 2's question; NO_REBOOT=1 leaves the phone in fastboot.
@@ -207,19 +211,25 @@ to_loader
 # compared with the file's before anything is written, and a damaged one is sent again, up to three times)
 want=$("$D/scripts/image-fnv.sh" "$K/userland/system.apfs" 2>/dev/null || true)
 img_bytes=$(wc -c < "$K/userland/system.apfs" | tr -d ' ')
-# the room the loader has in RAM ("room N", issue #4): where the image does not fit whole (a 6 GB 6T), it goes into darwin
-# in pieces, and the phone boots off the flash (FLASHROOT=1 below), since it could not read the image into memory either
+# Since Beta 0.8.5 every 6T starts iOS from its storage (FLASHROOT=1: the system image is used where it lies in darwin,
+# not read into memory at boot), and the image goes into darwin in pieces: one way for every configuration, the one a
+# 6 GB phone needs (issue #4: its memory cannot hold the 2.6 GB whole), and 2.6 GB more of memory for iOS on the others.
+# FLASHROOT=0 keeps Beta 0.8.1's way where the memory has room (the image written whole, read into memory at boot).
+# (the room the loader has in RAM, "room N": checked for FLASHROOT=0 and said in the log)
 fbq oem ramdisk >/dev/null || { why=$(remote_said); [ -z "$why" ] || loader_report
 	die "the loader would not take the system image (${why:-$FB_OUT})"; }
 room=$(printf '%s\n' "$FB_OUT" | sed -n 's/^(bootloader) room \([0-9]*\).*/\1/p')
-PIECES=
-if [ "${SYSIMG_PIECES:-}" = 1 ] || { [ -n "$room" ] && [ "$img_bytes" -gt "$room" ]; }; then
-	if ! LC_ALL=C grep -a -q "oem darwinpiece" "$K/xnuloader/loader.efi"; then
+FLASHROOT=${FLASHROOT:-1}
+PIECES=1
+if [ "$FLASHROOT" = 0 ] && [ "${SYSIMG_PIECES:-}" != 1 ]; then
+	if [ -n "$room" ] && [ "$img_bytes" -gt "$room" ]; then
 		loader_report
-		die "the system image is $((img_bytes >> 20)) MB and this phone has room for $((${room:-0} >> 20)) MB of it in RAM, and this loader cannot write it in pieces: run ./setup.sh with a newer kit"
+		die "FLASHROOT=0, but the system image is $((img_bytes >> 20)) MB and this phone has room for $((room >> 20)) MB of it in memory: install without FLASHROOT=0"
 	fi
-	PIECES=1
-	FLASHROOT=1
+	PIECES=
+fi
+if [ -n "$PIECES" ] && ! LC_ALL=C grep -a -q "oem darwinpiece" "$K/xnuloader/loader.efi"; then
+	die "this kit's loader cannot write the system image in pieces nor start iOS from storage: run ./setup.sh with this kit again"
 fi
 
 if [ -z "$PIECES" ]; then
@@ -246,11 +256,7 @@ else
 	if [ -n "$room" ] && [ $(( (room >> 20) - 16 )) -lt "$mb" ]; then mb=$(( (room >> 20) - 16 )); fi
 	[ "$mb" -ge 64 ] || { loader_report; die "this phone has room for only $((room >> 20)) MB in RAM: too little even for pieces"; }
 	n=$(( (img_bytes + (mb << 20) - 1) / (mb << 20) ))
-	if [ -n "$room" ] && [ "$img_bytes" -gt "$room" ]; then
-		say "3. the system image ($((img_bytes >> 20)) MB) does not fit in this phone's RAM whole (room for $((room >> 20)) MB): into darwin in $n pieces of $mb MB"
-	else
-		say "3. the system image ($((img_bytes >> 20)) MB) into darwin in $n pieces of $mb MB (SYSIMG_PIECES=1)"
-	fi
+	say "3. the system image ($((img_bytes >> 20)) MB) into darwin in $n pieces of $mb MB, each read back (about three minutes)"
 	fb oem darwinstart >/dev/null || { why=$(remote_said); die "the loader would not start writing pieces${why:+ ($why)}"; }
 	piece=$T/piece.bin
 	for i in $(seq 0 $((n - 1))); do

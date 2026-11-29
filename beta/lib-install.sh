@@ -79,8 +79,8 @@ loader_report() {
 # Which OnePlus 6T this is (issue #4): its RAM, as the loader adds up the firmware's memory map ("ram R MB" in the
 # answer to oem ramdisk), and its storage, as logical unit 0 has it (BLOCKS, read_gpt). Said, with how far that
 # configuration is tested, and kept in PHONE_RAM_GB and PHONE_STORAGE_GB. The 6T was sold as 6 GB / 128 GB, 8 GB / 128 GB,
-# 8 GB / 256 GB and the McLaren Edition's 10 GB / 256 GB; how the system image goes in follows the room the loader
-# reports (step 3 of install.sh), whatever this says.
+# 8 GB / 256 GB and the McLaren Edition's 10 GB / 256 GB; every one of them is installed the same way (step 3 of
+# install.sh: in pieces, iOS started from storage).
 phone_config() {
 	local ram_mb= what
 	if fbq oem ramdisk >/dev/null; then
@@ -94,7 +94,7 @@ phone_config() {
 	case "${PHONE_RAM_GB:-?}/${PHONE_STORAGE_GB:-?}" in
 	8/128) what="the configuration HakiOS is tested on" ;;
 	8/256) what="not tested yet; the same as 8 GB / 128 GB but for the storage" ;;
-	6/*) what="the system image does not fit in its memory whole: it goes in pieces, and the phone starts iOS from its storage (tried on an 8 GB phone held to a 6 GB one's memory; please report how it goes)" ;;
+	6/*) what="tried on an 8 GB phone held to a 6 GB one's memory, not on a real one yet: please report how it goes" ;;
 	10/*) what="the McLaren Edition: not tested yet; please report how it goes" ;;
 	\?/*) what="this loader does not say the RAM (an older one): the room it reports decides" ;;
 	*) what="not a configuration the 6T was sold in: the room the loader reports decides" ;;
