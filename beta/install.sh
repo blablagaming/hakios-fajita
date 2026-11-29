@@ -55,6 +55,7 @@ case "$CUR" in a|b) ;; *) die "ABL gives no current slot ($CUR)" ;; esac
 to_loader
 say "1. reading the partition table and boot, dtbo and vbmeta of both slots"
 read_gpt "$T"
+phone_config
 for p in boot_a boot_b dtbo_a dtbo_b vbmeta_a vbmeta_b; do read_part "$T" $p; done
 HAKIOS_IN=
 for s in a b; do carries_hakios "$T/boot_$s.img" && HAKIOS_IN="$HAKIOS_IN$s"; done

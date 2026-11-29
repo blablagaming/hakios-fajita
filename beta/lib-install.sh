@@ -76,6 +76,31 @@ loader_report() {
 	{ echo "--- the loader's log (oem memmap, oem log)"; cat "$f"; } >> "$LOG" 2>/dev/null || true
 	say "the loader's log and memory map: $f"
 }
+# Which OnePlus 6T this is (issue #4): its RAM, as the loader adds up the firmware's memory map ("ram R MB" in the
+# answer to oem ramdisk), and its storage, as logical unit 0 has it (BLOCKS, read_gpt). Said, with how far that
+# configuration is tested, and kept in PHONE_RAM_GB and PHONE_STORAGE_GB. The 6T was sold as 6 GB / 128 GB, 8 GB / 128 GB,
+# 8 GB / 256 GB and the McLaren Edition's 10 GB / 256 GB; how the system image goes in follows the room the loader
+# reports (step 3 of install.sh), whatever this says.
+phone_config() {
+	local ram_mb= what
+	if fbq oem ramdisk >/dev/null; then
+		ram_mb=$(printf '%s\n' "$FB_OUT" | sed -n 's/^(bootloader) room .*, ram \([0-9][0-9]*\) MB.*/\1/p')
+	fi
+	fbq oem ramdisk none >/dev/null || true
+	PHONE_RAM_GB=
+	if [ -n "$ram_mb" ] && [ "$ram_mb" -gt 0 ]; then PHONE_RAM_GB=$(( (ram_mb + 512) / 1024 )); fi
+	PHONE_STORAGE_GB=
+	if [ -n "${BLOCKS:-}" ]; then PHONE_STORAGE_GB=$(( BLOCKS * 4096 / 1073741824 > 180 ? 256 : 128 )); fi
+	case "${PHONE_RAM_GB:-?}/${PHONE_STORAGE_GB:-?}" in
+	8/128) what="the configuration HakiOS is tested on" ;;
+	8/256) what="not tested yet; the same as 8 GB / 128 GB but for the storage" ;;
+	6/*) what="the system image does not fit in its memory whole: it goes in pieces, and the phone starts iOS from its storage (tried on an 8 GB phone held to a 6 GB one's memory; please report how it goes)" ;;
+	10/*) what="the McLaren Edition: not tested yet; please report how it goes" ;;
+	\?/*) what="this loader does not say the RAM (an older one): the room it reports decides" ;;
+	*) what="not a configuration the 6T was sold in: the room the loader reports decides" ;;
+	esac
+	say "   the phone: ${PHONE_RAM_GB:-?} GB RAM, ${PHONE_STORAGE_GB:-?} GB storage: $what"
+}
 # the loader's words in a FAIL fastboot printed ("FAILED (remote: '...')"), empty if the loader did not answer
 remote_said() { printf '%s\n' "$FB_OUT" | sed -n "s/.*(remote: '\(.*\)').*/\1/p" | head -1; }
 
