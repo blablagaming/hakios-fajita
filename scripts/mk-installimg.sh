@@ -34,12 +34,24 @@ else
 	END="halt_psci=1"; OUTNAME=hakios-fajita-install.img; UB=$UB_INSTALL; INSTALLED=--installed
 	[ -f "$UB" ] || { echo "mk-installimg.sh: no $UB: build it (u-boot/files/configs/hakios_fajita_install_defconfig)" >&2; exit 1; }
 fi
+# FLASHROOT=1 (lanes/rootfs-flash-plan.md): the root is darwin's image where it lies on the flash, not read into memory
+# at boot (rdsrc=flash; the kernel's root_ufs=ufs_darwin_sys): what a phone with less RAM needs (a 6 GB 6T, issue #4),
+# and 2.6 GB more of it for iOS on any. The loader checks darwin's header before it starts the kernel, as with darwin.
+RDSRC=darwin
+if [ "${FLASHROOT:-0}" = 1 ]; then
+	strings -a "$K/xnuloader/loader.efi" | grep -q "rdsrc=flash" ||
+		{ echo "mk-installimg.sh: FLASHROOT=1, but this loader cannot start off the flash (rdsrc=flash): rebuild xnuloader" >&2; exit 1; }
+	strings -a "$KERNEL" | grep -q "root_ufs" ||
+		{ echo "mk-installimg.sh: FLASHROOT=1, but this kernel cannot take its root from the flash (root_ufs): rebuild it" >&2; exit 1; }
+	RDSRC=flash
+	EXTRA="${EXTRA:+$EXTRA }root_ufs=ufs_darwin_sys"
+fi
 CMDLINE="$END epoch=$(date +%s) sb_delay=8${DEBUG:+ bootscreen=log} ${PRE:-} $ARGS $SOCARGS${EXTRA:+ $EXTRA}"
 echo "mk-installimg.sh: cmdline=$CMDLINE"
 mkdir -p "$K/build" "$ROOT/out"
 cd "$K"
 python3 xnuloader/mkpayload.py -o build/install-payload.bin loader.efi=xnuloader/loader.efi kernel="$KERNEL" ramdisk="$RD" \
-	--cmdline "$CMDLINE" --rdsrc darwin $INSTALLED >/dev/null
+	--cmdline "$CMDLINE" --rdsrc "$RDSRC" $INSTALLED >/dev/null
 python3 tools/mkubootimg.py -d fajita -u "$UB" -p build/install-payload.bin -c build/install.hkub >/dev/null
 "$REPO/scripts/pack-fajita.sh" "$UB" build/install.hkub >/dev/null
 mv "$ROOT/out/hakios-u-boot-fajita.img" "$ROOT/out/$OUTNAME"

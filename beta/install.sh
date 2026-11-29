@@ -202,33 +202,84 @@ fi
 
 # --- 3. the system image ----------------------------------------------------------------------------------------------
 to_loader
-say "3. sending the system image (2.6 GB, about a minute) and writing it into darwin (about two)"
 # (2.6 GB over USB is not checked on its way and now and then arrives damaged: the loader's FNV-1a of what it got is
 # compared with the file's before anything is written, and a damaged one is sent again, up to three times)
 want=$("$D/scripts/image-fnv.sh" "$K/userland/system.apfs" 2>/dev/null || true)
 img_bytes=$(wc -c < "$K/userland/system.apfs" | tr -d ' ')
-for try in 1 2 3; do
-	fbq oem ramdisk >/dev/null || { why=$(remote_said); [ -z "$why" ] || loader_report
-		die "the loader would not take the system image (${why:-$FB_OUT})"; }
-	# the room the loader has for it in RAM ("room N", issue #4), checked before a minute of sending; HakiOS keeps the
-	# system image in RAM, so a phone without the room cannot start it at all
-	room=$(printf '%s\n' "$FB_OUT" | sed -n 's/^(bootloader) room \([0-9]*\).*/\1/p')
-	if [ -n "$room" ] && [ "$img_bytes" -gt "$room" ]; then
+# the room the loader has in RAM ("room N", issue #4): where the image does not fit whole (a 6 GB 6T), it goes into darwin
+# in pieces, and the phone boots off the flash (FLASHROOT=1 below), since it could not read the image into memory either
+fbq oem ramdisk >/dev/null || { why=$(remote_said); [ -z "$why" ] || loader_report
+	die "the loader would not take the system image (${why:-$FB_OUT})"; }
+room=$(printf '%s\n' "$FB_OUT" | sed -n 's/^(bootloader) room \([0-9]*\).*/\1/p')
+PIECES=
+if [ "${SYSIMG_PIECES:-}" = 1 ] || { [ -n "$room" ] && [ "$img_bytes" -gt "$room" ]; }; then
+	if ! LC_ALL=C grep -a -q "oem darwinpiece" "$K/xnuloader/loader.efi"; then
 		loader_report
-		die "the system image is $((img_bytes >> 20)) MB and this phone has room for $((room >> 20)) MB of it in RAM, so HakiOS cannot start on it as it is: please open an issue with this run's log"
+		die "the system image is $((img_bytes >> 20)) MB and this phone has room for $((${room:-0} >> 20)) MB of it in RAM, and this loader cannot write it in pieces: run ./setup.sh with a newer kit"
 	fi
-	fb stage "$K/userland/system.apfs" >/dev/null || { why=$(remote_said); [ -z "$why" ] || loader_report
-		die "sending the system image failed${why:+ ($why)}"; }
-	have=
-	if fb oem ramdisk fnv >/dev/null; then
-		have=$(printf '%s\n' "$FB_OUT" | sed -n 's/^(bootloader) fnv \([0-9a-f]*\).*/\1/p')
+	PIECES=1
+	FLASHROOT=1
+fi
+
+if [ -z "$PIECES" ]; then
+	say "3. sending the system image (2.6 GB, about a minute) and writing it into darwin (about two)"
+	for try in 1 2 3; do
+		fbq oem ramdisk >/dev/null || { why=$(remote_said); [ -z "$why" ] || loader_report
+			die "the loader would not take the system image (${why:-$FB_OUT})"; }
+		fb stage "$K/userland/system.apfs" >/dev/null || { why=$(remote_said); [ -z "$why" ] || loader_report
+			die "sending the system image failed${why:+ ($why)}"; }
+		have=
+		if fb oem ramdisk fnv >/dev/null; then
+			have=$(printf '%s\n' "$FB_OUT" | sed -n 's/^(bootloader) fnv \([0-9a-f]*\).*/\1/p')
+		fi
+		[ -n "$want" ] && [ -n "$have" ] && [ "$have" != "$want" ] || break
+		say "   it arrived damaged (FNV $have, not $want): sent again"
+		[ "$try" -lt 3 ] || die "the system image arrived damaged three times: try another USB cable or port, then ./install.sh again"
+	done
+	[ -n "$have" ] && [ "$have" = "$want" ] && say "   it arrived whole (FNV $have)"
+	rc=0; fb oem darwinput "$(date +%s)" >/dev/null || rc=$?
+else
+	# pieces of PIECE_MB (512 by default; less if the room is less), each cut out of the file in turn into one temporary
+	# file, sent, checked, written and read back by the loader; its header last (oem darwinfinish)
+	mb=${SYSIMG_PIECE_MB:-512}
+	if [ -n "$room" ] && [ $(( (room >> 20) - 16 )) -lt "$mb" ]; then mb=$(( (room >> 20) - 16 )); fi
+	[ "$mb" -ge 64 ] || { loader_report; die "this phone has room for only $((room >> 20)) MB in RAM: too little even for pieces"; }
+	n=$(( (img_bytes + (mb << 20) - 1) / (mb << 20) ))
+	if [ -n "$room" ] && [ "$img_bytes" -gt "$room" ]; then
+		say "3. the system image ($((img_bytes >> 20)) MB) does not fit in this phone's RAM whole (room for $((room >> 20)) MB): into darwin in $n pieces of $mb MB"
+	else
+		say "3. the system image ($((img_bytes >> 20)) MB) into darwin in $n pieces of $mb MB (SYSIMG_PIECES=1)"
 	fi
-	[ -n "$want" ] && [ -n "$have" ] && [ "$have" != "$want" ] || break
-	say "   it arrived damaged (FNV $have, not $want): sent again"
-	[ "$try" -lt 3 ] || die "the system image arrived damaged three times: try another USB cable or port, then ./install.sh again"
-done
-[ -n "$have" ] && [ "$have" = "$want" ] && say "   it arrived whole (FNV $have)"
-rc=0; fb oem darwinput "$(date +%s)" >/dev/null || rc=$?
+	fb oem darwinstart >/dev/null || { why=$(remote_said); die "the loader would not start writing pieces${why:+ ($why)}"; }
+	piece=$T/piece.bin
+	for i in $(seq 0 $((n - 1))); do
+		rm -f "$piece" "$piece.fnv"
+		dd if="$K/userland/system.apfs" of="$piece" bs=1048576 skip=$((i * mb)) count="$mb" 2>/dev/null ||
+			die "cutting piece $((i + 1)) out of the system image failed"
+		want_p=$("$D/scripts/image-fnv.sh" "$piece" 2>/dev/null || true)
+		for try in 1 2 3; do
+			fbq oem ramdisk >/dev/null || { why=$(remote_said); [ -z "$why" ] || loader_report
+				die "the loader would not take piece $((i + 1)) (${why:-$FB_OUT})"; }
+			fb stage "$piece" >/dev/null || { why=$(remote_said); [ -z "$why" ] || loader_report
+				die "sending piece $((i + 1)) failed${why:+ ($why)}"; }
+			have=
+			if fb oem ramdisk fnv >/dev/null; then
+				have=$(printf '%s\n' "$FB_OUT" | sed -n 's/^(bootloader) fnv \([0-9a-f]*\).*/\1/p')
+			fi
+			[ -n "$want_p" ] && [ -n "$have" ] && [ "$have" != "$want_p" ] || break
+			say "   piece $((i + 1)) arrived damaged: sent again"
+			[ "$try" -lt 3 ] || die "piece $((i + 1)) arrived damaged three times: try another USB cable or port, then ./install.sh again"
+		done
+		fb oem darwinpiece >/dev/null || { why=$(remote_said); loader_report
+			die "piece $((i + 1)) was not written into darwin${why:+ ($why)}: run ./install.sh again"; }
+		say "   piece $((i + 1)) of $n written and read back"
+	done
+	rm -f "$piece" "$piece.fnv"
+	rc=0; fb oem darwinfinish "$(date +%s)" >/dev/null || rc=$?
+	have=$(printf '%s\n' "$FB_OUT" | sed -n 's/^(bootloader) fnv \([0-9a-f]*\).*/\1/p')
+	[ $rc -ne 0 ] || [ -z "$want" ] || [ "$have" = "$want" ] ||
+		die "the image in darwin is not the file (FNV $have, not $want): run ./install.sh again"
+fi
 loader_log "$T/darwinput.log" || true
 cat "$T/darwinput.log" >> "$LOG" 2>/dev/null || true
 [ $rc -eq 0 ] && LC_ALL=C grep -a -q "written and read back" "$T/darwinput.log" ||
@@ -238,7 +289,8 @@ say "   written and read back"
 # --- 4. the boot image, and the slot ----------------------------------------------------------------------------------
 say "4. the boot image"
 [ "${ISLAND:-0}" = 1 ] && say "   with the Dynamic Island (ISLAND=1)"
-HAKIOS_ROOT=$WORK EXTRA="${EXTRA:+$EXTRA }$([ "${ISLAND:-0}" = 1 ] && echo island=1)" "$D/scripts/mk-installimg.sh" >> "$LOG" 2>&1 ||
+[ "${FLASHROOT:-0}" = 1 ] && say "   booting off the flash (FLASHROOT=1): the system image is not read into memory at boot"
+HAKIOS_ROOT=$WORK FLASHROOT=${FLASHROOT:-0} EXTRA="${EXTRA:+$EXTRA }$([ "${ISLAND:-0}" = 1 ] && echo island=1)" "$D/scripts/mk-installimg.sh" >> "$LOG" 2>&1 ||
 	die "the boot image was not made (see the log)"
 IMG=$WORK/out/hakios-fajita-install.img
 to_abl
