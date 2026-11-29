@@ -76,8 +76,9 @@ You need a **OnePlus 6T** (fajita) with an **unlocked bootloader**, a **Mac** wi
 `hakios-6t-v0.8.1-beta.tar.gz` from the [latest release](https://github.com/kiwiiiii-eth/hakios-fajita/releases/latest):
 
 > [!NOTE]
-> Tested on the **8 GB / 128 GB** model. **The 6 GB model cannot run it yet**: iOS's system image is kept in RAM and
-> does not fit ([#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)). The 8 GB / 256 GB model and the 10 GB McLaren Edition are untested.
+> Every 6T configuration installs the same way: `./install.sh` sees how much memory the phone has and adapts by itself.
+> Tested on the **8 GB / 128 GB** model; the 6 GB model is tried on an 8 GB phone held to its memory, and the others are
+> untested. See [which 6T](beta/README.md#which-6t).
 
 
 ```sh

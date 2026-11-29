@@ -9,10 +9,26 @@ OPiOS (OP for OnePlus): iOS 16.5 on a OnePlus 6T, two ways: **from the Mac** (`.
 
 | | |
 |---|---|
-| Phone | A **OnePlus 6T** (fajita; not the 6, not the T-Mobile 6T) with an **unlocked bootloader**, running OxygenOS. Tested on 8 GB / 128 GB; **not the 6 GB model yet** (the system image does not fit in its RAM, [#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)) |
+| Phone | A **OnePlus 6T** (fajita; not the 6, not the T-Mobile 6T) with an **unlocked bootloader**, running OxygenOS; any of its configurations ([which 6T](#which-6t)) |
 | Mac | Apple silicon (tested) or Intel (untried), with [Homebrew](https://brew.sh): `brew install python sevenzip zstd coreutils android-platform-tools` |
 | iOS | Apple's **iOS 16.5 IPSW for iPhone X** (iPhone10,3/10,6, build 20F66, 6.2 GB), downloaded by you, e.g. from https://ipsw.me/iPhone10,3 |
 | Space | About **15 GB** free, and a USB cable |
+
+### Which 6T
+
+`./install.sh` tells which one it is at its first step (`the phone: 8 GB RAM, 128 GB storage: ...`) and adapts by
+itself: nothing to choose.
+
+| Configuration | Tested | What `./install.sh` does | `./run.sh` (from the Mac) |
+|---|---|---|---|
+| 8 GB / 128 GB | ✅ on our phone | The system image into darwin whole; iOS starts with it in memory | ✅ |
+| 8 GB / 256 GB | ⚪ not yet | The same as 8 GB / 128 GB | ✅ expected |
+| 6 GB / 128 GB | 🟡 on an 8 GB phone held to a 6 GB one's memory | The system image does not fit in memory whole: it goes into darwin in pieces of 512 MB, and the phone starts iOS from its storage ([#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)) | ❌ no room in memory: install it instead |
+| 10 GB / 256 GB (McLaren Edition) | ⚪ not yet | The same as 8 GB | ✅ expected |
+
+To have it otherwise: `SYSIMG_PIECES=1 ./install.sh` writes in pieces on any phone; `FLASHROOT=1 ./install.sh` starts
+iOS from storage on any phone. If yours is one we have not tried, please tell us how it went in an
+[issue](https://github.com/kiwiiiii-eth/hakios-fajita/issues), with `~/HakiOS-6T-backup/<serial>/logs/`.
 
 ## 2. Set up (once)
 
@@ -31,7 +47,7 @@ kit instead of the phone.
 EXTRA="island=1" ./run.sh      # with the Dynamic Island; EXTRA="gnss=1": the modem's GPS (experimental)
 ```
 
-The phone can be in Android or fastboot. The lock screen comes up after about 4 minutes; when the time is up iOS stops
+(8 GB phones: a 6 GB one has no room in memory for the system image, so install it instead.) The phone can be in Android or fastboot. The lock screen comes up after about 4 minutes; when the time is up iOS stops
 and the phone goes back to the fastboot screen. Nothing on the phone is kept: each run starts fresh.
 `fastboot oem stop` ends a run early.
 
@@ -48,7 +64,7 @@ and the phone goes back to the fastboot screen. Nothing on the phone is kept: ea
 |---|---|
 | 1 | Reads the partition table and both slots' boot, dtbo and vbmeta (twice, compared) and keeps them in `~/HakiOS-6T-backup/<serial>/`. **Keep that folder**: `uninstall.sh` puts the phone back from it |
 | 2 | The first time only: makes a partition `darwin` from the last 32 GiB of userdata (`GIB=20…64`) and an empty data volume in it from 12 GiB on, and erases Android's data. The loader writes the new table only if nothing but userdata's end and darwin changes, and reads it back |
-| 3 | Sends the iOS system image (2.6 GB), writes it into darwin and reads it back (about 3 minutes) |
+| 3 | Sends the iOS system image (2.6 GB), writes it into darwin and reads it back (about 3 minutes); on a phone whose memory cannot hold it whole (6 GB), in pieces of 512 MB |
 | 4 | Puts HakiOS's boot image into the slot Android does not use and makes that slot active. Android's slot is not touched |
 
 Then the phone starts iOS: a boot screen with a progress bar for about 20 seconds, the lock screen within a few minutes.
@@ -108,10 +124,24 @@ OPiOS（OP 是 OnePlus 的縮寫）讓 OnePlus 6T 跑 iOS 16.5，兩種用法：
 
 | | |
 |---|---|
-| 手機 | **已解鎖 bootloader 的 OnePlus 6T**（fajita，不是 6，也不是 T-Mobile 版 6T），系統是 OxygenOS。已測試 8 GB／128 GB 版；**6 GB 版目前還不能用**（系統映像放不進它的記憶體，[#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)） |
+| 手機 | **已解鎖 bootloader 的 OnePlus 6T**（fajita，不是 6，也不是 T-Mobile 版 6T），系統是 OxygenOS；任何一種配置都可以（[機型配置](#機型配置)） |
 | Mac | Apple Silicon（已測）或 Intel（未實測），裝好 [Homebrew](https://brew.sh) 後執行 `brew install python sevenzip zstd coreutils android-platform-tools` |
 | iOS | 自己下載的 **iPhone X iOS 16.5 IPSW**（iPhone10,3/10,6，20F66，6.2 GB），例如 https://ipsw.me/iPhone10,3 |
 | 空間 | 約 **15 GB**，以及一條 USB 線 |
+
+### 機型配置
+
+`./install.sh` 第一步就會說出這是哪一款（`the phone: 8 GB RAM, 128 GB storage: ...`），並自動調整做法，不用自己選。
+
+| 配置 | 測試狀況 | `./install.sh` 怎麼做 | `./run.sh`（從 Mac 開機） |
+|---|---|---|---|
+| 8 GB／128 GB | ✅ 我們的手機實測 | 系統映像整份寫進 darwin；iOS 開機時放在記憶體裡 | ✅ |
+| 8 GB／256 GB | ⚪ 還沒有人測 | 跟 8 GB／128 GB 一樣 | ✅ 應該可以 |
+| 6 GB／128 GB | 🟡 用 8 GB 手機限制成 6 GB 的記憶體來測 | 記憶體放不下整份系統映像：分成每段 512 MB 寫進 darwin，手機改成直接從儲存空間啟動 iOS（[#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)） | ❌ 記憶體放不下，請改用安裝 |
+| 10 GB／256 GB（McLaren 版） | ⚪ 還沒有人測 | 跟 8 GB 一樣 | ✅ 應該可以 |
+
+想換別的做法：`SYSIMG_PIECES=1 ./install.sh` 在任何手機都分段寫入；`FLASHROOT=1 ./install.sh` 在任何手機都從儲存空間啟動 iOS。
+如果你的配置我們還沒測過，歡迎開 [issue](https://github.com/kiwiiiii-eth/hakios-fajita/issues) 告訴我們結果，附上 `~/HakiOS-6T-backup/<序號>/logs/`。
 
 ## 2. 設定（只做一次）
 
@@ -129,7 +159,7 @@ OPiOS（OP 是 OnePlus 的縮寫）讓 OnePlus 6T 跑 iOS 16.5，兩種用法：
 EXTRA="island=1" ./run.sh      # 動態島；EXTRA="gnss=1"：數據機 GPS（實驗中）
 ```
 
-手機在 Android 或 fastboot 都可以。約 4 分鐘後出現鎖定畫面；時間到 iOS 會停下，手機回到 fastboot 畫面。手機上什麼都不會保留，
+（限 8 GB 版：6 GB 版的記憶體放不下系統映像，請改用安裝。）手機在 Android 或 fastboot 都可以。約 4 分鐘後出現鎖定畫面；時間到 iOS 會停下，手機回到 fastboot 畫面。手機上什麼都不會保留，
 每一輪都是全新的。`fastboot oem stop` 可以提早結束。
 
 ## 4. 安裝到手機
@@ -145,7 +175,7 @@ EXTRA="island=1" ./run.sh      # 動態島；EXTRA="gnss=1"：數據機 GPS（�
 |---|---|
 | 1 | 把分區表與兩個 slot 的 boot、dtbo、vbmeta 讀兩次比對後備份到 `~/HakiOS-6T-backup/<序號>/`。**這個資料夾請留著**，解除安裝靠它 |
 | 2 | 只有第一次：從 userdata 尾端切出 32 GiB 的 `darwin` 分區（`GIB=20…64`），在 12 GiB 之後建空白資料磁碟區，並清除 Android 資料。loader 只在「只改 userdata 結尾和 darwin」時才寫入，並讀回確認 |
-| 3 | 送出 iOS 系統映像（2.6 GB），寫進 darwin 並讀回（約 3 分鐘） |
+| 3 | 送出 iOS 系統映像（2.6 GB），寫進 darwin 並讀回（約 3 分鐘）；記憶體放不下整份的手機（6 GB）會分成每段 512 MB 寫入 |
 | 4 | 把 HakiOS 的開機映像刷進 Android 沒在用的 slot，並設為使用中。Android 那個 slot 完全不動 |
 
 之後按電源鍵就進 iOS：約 20 秒有進度條的開機畫面，幾分鐘內出現鎖定畫面。iOS 寫的資料（`/private/var`）直接存在手機上；

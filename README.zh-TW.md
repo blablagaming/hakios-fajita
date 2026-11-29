@@ -74,8 +74,9 @@ slot。也可以從 Mac 開機，什麼都不刷。
 `hakios-6t-v0.8.1-beta.tar.gz`：
 
 > [!NOTE]
-> 已測試的是 **8 GB／128 GB** 版。**6 GB 版目前還不能用**：iOS 的系統映像要整份放進記憶體，6 GB 放不下
-> （[#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)）。8 GB／256 GB 版和 10 GB 的 McLaren 版還沒有人測過。
+> 每一種 6T 配置的安裝方式都一樣：`./install.sh` 會自己看手機有多少記憶體，自動調整做法。
+> 實測過的是 **8 GB／128 GB** 版；6 GB 版是用 8 GB 手機限制成 6 GB 的記憶體來測，其他配置還沒有人測過。
+> 詳見[機型配置](beta/README.md#機型配置)。
 
 
 ```sh
