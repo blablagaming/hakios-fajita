@@ -22,7 +22,7 @@ export PATH="$D/hostbin:$PATH"
 # the loader's payload (HKUB, tools/mkubootimg.py) and the payload (XNUP, xnuloader/mkpayload.py) are not
 
 say() { echo "$ME: $*"; [ -n "${LOG:-}" ] && echo "$(date +%T) $*" >> "$LOG"; return 0; }
-die() { echo "$ME: $*" >&2; [ -n "${LOG:-}" ] && echo "$(date +%T) STOPPED: $*" >> "$LOG"; exit 1; }
+die() { echo "$ME: $*" >&2; [ -n "${LOG:-}" ] && echo "$(date +%T) STOPPED: $*" >> "$LOG" && echo "$ME: this run's log: $LOG" >&2; exit 1; }
 
 # a fastboot command, its output kept in the log; its exit status
 fb() { local out rc=0; out=$(fastboot "$@" 2>&1) || rc=$?; [ -n "${LOG:-}" ] && printf '%s\n' "$ fastboot $*" "$out" >> "$LOG"; FB_OUT=$out; return $rc; }
@@ -65,6 +65,19 @@ to_loader() {
 
 # the loader's log of its last command, into $1
 loader_log() { fbq oem log >/dev/null && fb get_staged "$1" >/dev/null; }
+
+# after the loader answered FAIL (not after a transfer cut short: get_staged would wait on a stuck USB): its log with
+# the firmware's memory map, kept next to this run's log and copied into it, so that a report has it (issue #4)
+loader_report() {
+	local f=${LOG%.txt}-loader.txt
+	[ -n "${LOG:-}" ] && [ "$(state)" = loader ] || return 0
+	fbq oem memmap >/dev/null || return 0
+	loader_log "$f" || return 0
+	{ echo "--- the loader's log (oem memmap, oem log)"; cat "$f"; } >> "$LOG" 2>/dev/null || true
+	say "the loader's log and memory map: $f"
+}
+# the loader's words in a FAIL fastboot printed ("FAILED (remote: '...')"), empty if the loader did not answer
+remote_said() { printf '%s\n' "$FB_OUT" | sed -n "s/.*(remote: '\(.*\)').*/\1/p" | head -1; }
 
 # what the loader staged (after oem readunit / oem readpart) into $1, read twice and compared; $2...: the read command
 read_twice() {

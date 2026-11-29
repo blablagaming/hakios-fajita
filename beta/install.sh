@@ -206,9 +206,19 @@ say "3. sending the system image (2.6 GB, about a minute) and writing it into da
 # (2.6 GB over USB is not checked on its way and now and then arrives damaged: the loader's FNV-1a of what it got is
 # compared with the file's before anything is written, and a damaged one is sent again, up to three times)
 want=$("$D/scripts/image-fnv.sh" "$K/userland/system.apfs" 2>/dev/null || true)
+img_bytes=$(wc -c < "$K/userland/system.apfs" | tr -d ' ')
 for try in 1 2 3; do
-	fbq oem ramdisk >/dev/null || die "the loader would not take the system image ($FB_OUT)"
-	fb stage "$K/userland/system.apfs" >/dev/null || die "sending the system image failed"
+	fbq oem ramdisk >/dev/null || { why=$(remote_said); [ -z "$why" ] || loader_report
+		die "the loader would not take the system image (${why:-$FB_OUT})"; }
+	# the room the loader has for it in RAM ("room N", issue #4), checked before a minute of sending; HakiOS keeps the
+	# system image in RAM, so a phone without the room cannot start it at all
+	room=$(printf '%s\n' "$FB_OUT" | sed -n 's/^(bootloader) room \([0-9]*\).*/\1/p')
+	if [ -n "$room" ] && [ "$img_bytes" -gt "$room" ]; then
+		loader_report
+		die "the system image is $((img_bytes >> 20)) MB and this phone has room for $((room >> 20)) MB of it in RAM, so HakiOS cannot start on it as it is: please open an issue with this run's log"
+	fi
+	fb stage "$K/userland/system.apfs" >/dev/null || { why=$(remote_said); [ -z "$why" ] || loader_report
+		die "sending the system image failed${why:+ ($why)}"; }
 	have=
 	if fb oem ramdisk fnv >/dev/null; then
 		have=$(printf '%s\n' "$FB_OUT" | sed -n 's/^(bootloader) fnv \([0-9a-f]*\).*/\1/p')
