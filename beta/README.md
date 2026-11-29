@@ -9,7 +9,7 @@ OPiOS (OP for OnePlus): iOS 16.5 on a OnePlus 6T, two ways: **from the Mac** (`.
 
 | | |
 |---|---|
-| Phone | A **OnePlus 6T** (fajita; not the 6, not the T-Mobile 6T) with an **unlocked bootloader**, running OxygenOS |
+| Phone | A **OnePlus 6T** (fajita; not the 6, not the T-Mobile 6T) with an **unlocked bootloader**, running OxygenOS. Tested on 8 GB / 128 GB; **not the 6 GB model yet** (the system image does not fit in its RAM, [#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)) |
 | Mac | Apple silicon (tested) or Intel (untried), with [Homebrew](https://brew.sh): `brew install python sevenzip zstd coreutils android-platform-tools` |
 | iOS | Apple's **iOS 16.5 IPSW for iPhone X** (iPhone10,3/10,6, build 20F66, 6.2 GB), downloaded by you, e.g. from https://ipsw.me/iPhone10,3 |
 | Space | About **15 GB** free, and a USB cable |
@@ -108,7 +108,7 @@ OPiOS（OP 是 OnePlus 的縮寫）讓 OnePlus 6T 跑 iOS 16.5，兩種用法：
 
 | | |
 |---|---|
-| 手機 | **已解鎖 bootloader 的 OnePlus 6T**（fajita，不是 6，也不是 T-Mobile 版 6T），系統是 OxygenOS |
+| 手機 | **已解鎖 bootloader 的 OnePlus 6T**（fajita，不是 6，也不是 T-Mobile 版 6T），系統是 OxygenOS。已測試 8 GB／128 GB 版；**6 GB 版目前還不能用**（系統映像放不進它的記憶體，[#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)） |
 | Mac | Apple Silicon（已測）或 Intel（未實測），裝好 [Homebrew](https://brew.sh) 後執行 `brew install python sevenzip zstd coreutils android-platform-tools` |
 | iOS | 自己下載的 **iPhone X iOS 16.5 IPSW**（iPhone10,3/10,6，20F66，6.2 GB），例如 https://ipsw.me/iPhone10,3 |
 | 空間 | 約 **15 GB**，以及一條 USB 線 |

@@ -75,6 +75,11 @@ You need a **OnePlus 6T** (fajita) with an **unlocked bootloader**, a **Mac** wi
 **iOS 16.5 IPSW for iPhone X** (build 20F66, downloaded by you) and about 15 GB of free disk. Get
 `hakios-6t-v0.8.1-beta.tar.gz` from the [latest release](https://github.com/kiwiiiii-eth/hakios-fajita/releases/latest):
 
+> [!NOTE]
+> Tested on the **8 GB / 128 GB** model. **The 6 GB model cannot run it yet**: iOS's system image is kept in RAM and
+> does not fit ([#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)). The 8 GB / 256 GB model and the 10 GB McLaren Edition are untested.
+
+
 ```sh
 brew install python sevenzip zstd coreutils android-platform-tools
 tar xzf hakios-6t-v0.8.1-beta.tar.gz && cd hakios-6t-v0.8.1-beta

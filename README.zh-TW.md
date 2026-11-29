@@ -73,6 +73,11 @@ slot。也可以從 Mac 開機，什麼都不刷。
 **iPhone X iOS 16.5 IPSW**（20F66），以及約 15 GB 空間。從[最新版本](https://github.com/kiwiiiii-eth/hakios-fajita/releases/latest)下載
 `hakios-6t-v0.8.1-beta.tar.gz`：
 
+> [!NOTE]
+> 已測試的是 **8 GB／128 GB** 版。**6 GB 版目前還不能用**：iOS 的系統映像要整份放進記憶體，6 GB 放不下
+> （[#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)）。8 GB／256 GB 版和 10 GB 的 McLaren 版還沒有人測過。
+
+
 ```sh
 brew install python sevenzip zstd coreutils android-platform-tools
 tar xzf hakios-6t-v0.8.1-beta.tar.gz && cd hakios-6t-v0.8.1-beta
