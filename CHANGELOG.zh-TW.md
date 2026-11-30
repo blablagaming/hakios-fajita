@@ -3,6 +3,15 @@
 HakiOS for OnePlus 6T 的每一個版本。完整說明（含各版已知問題）在 [`releases/`](releases/) 與
 [Releases 頁面](https://github.com/kiwiiiii-eth/hakios-fajita/releases)。[English](CHANGELOG.md)
 
+## [0.8.6-beta] — 2026-11-30（除錯版，不是一般更新）
+
+給 Beta 0.8.5 開不了機的手機（#5）；其他人請繼續用 0.8.5。
+
+### 變更
+- 從儲存空間啟動 iOS（`FLASHROOT=1`）時也有 loader 的開機畫面：「Starting HakiOS」和開機資訊。
+- `DEBUG=1 ./install.sh`：螢幕上顯示 loader 紀錄，接著是核心文字（`-v`）；開機會慢很多。
+- loader 命令列的 `memtop=ADDR`，和 `fastboot oem memtop` 一樣（測試用）。
+
 ## [0.8.5-beta] — 2026-11-29
 
 ### 變更

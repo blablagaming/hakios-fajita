@@ -3,6 +3,15 @@
 Every release of HakiOS for the OnePlus 6T. The full notes, with the known issues of each, are in [`releases/`](releases/)
 and on the [releases page](https://github.com/kiwiiiii-eth/hakios-fajita/releases). [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.8.6-beta] — 2026-11-30 (debug build, not a regular update)
+
+For phones Beta 0.8.5 does not start (#5); stay on 0.8.5 otherwise.
+
+### Changed
+- The loader's boot screen also when iOS starts from storage (`FLASHROOT=1`): "Starting HakiOS" and the boot's facts.
+- `DEBUG=1 ./install.sh`: the loader's log, then the kernel's text (`-v`), on the screen; the start is much slower.
+- `memtop=ADDR` on the loader's command line, as `fastboot oem memtop` (tests).
+
 ## [0.8.5-beta] — 2026-11-29
 
 ### Changed
