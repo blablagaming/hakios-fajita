@@ -72,7 +72,7 @@ Then the phone starts iOS from its power button, from the system image where it 
 What iOS keeps (`/private/var`) is on the phone at once; shut down and restart from iOS work as on an iPhone, and a forced
 restart is safe (the volume is journaled).
 
-Options: `TARGET=a|b` the slot; `EXTRA="gnss=1"` more kernel arguments; `DEBUG=1` the loader's log on the boot screen.
+Options: `TARGET=a|b` the slot; `EXTRA="gnss=1"` more kernel arguments; `DEBUG=1` the loader's log on the boot screen, then the kernel's own text (`-v`): a photo of the screen where a start stops says why.
 
 ## 5. Update, switch, remove
 
@@ -181,7 +181,7 @@ EXTRA="island=1" ./run.sh      # 動態島；EXTRA="gnss=1"：數據機 GPS（�
 之後按電源鍵就進 iOS（直接從 darwin 裡的系統映像啟動），幾分鐘內出現鎖定畫面。iOS 寫的資料（`/private/var`）直接存在手機上；
 iOS 裡的關機、重新開機都能用，強制重開也安全（磁碟區有日誌）。
 
-其他選項：`TARGET=a|b` 指定 slot；`EXTRA="gnss=1"` 加核心參數；`DEBUG=1` 在開機畫面顯示 loader 記錄。
+其他選項：`TARGET=a|b` 指定 slot；`EXTRA="gnss=1"` 加核心參數；`DEBUG=1` 在開機畫面顯示 loader 的紀錄，接著顯示核心自己的文字（`-v`）：開機卡住時拍下螢幕，就能看出原因。
 
 ## 5. 更新、切換、移除
 

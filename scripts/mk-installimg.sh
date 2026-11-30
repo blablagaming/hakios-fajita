@@ -12,9 +12,9 @@
 #
 # The kernel's clock: the host's time when this image is built (epoch=); iOS sets it right from the network.
 #
-# The boot screen while the loader reads the system image (xnuloader/bootscreen.c): HakiOS, a progress bar and one line;
-# DEBUG=1 mk-installimg.sh adds the loader's log at the bottom (bootscreen=log), for development and for a phone that
-# does not start.
+# The boot screen while the loader reads the system image, or checks it with FLASHROOT=1 (xnuloader/bootscreen.c): HakiOS,
+# a progress bar and one line; DEBUG=1 mk-installimg.sh adds the loader's log at the bottom (bootscreen=log) and the
+# kernel's own text on the screen after it (-v), for development and for a phone that does not start (a photo of it).
 set -e
 REPO=$(cd -P "$(dirname "$0")/.." && pwd); ROOT=${HAKIOS_ROOT:-$(dirname "$REPO")}; K=$ROOT/hakios-xnu-kernel
 # U-Boot: installed, the install environment (prebuilt/u-boot-install.bin, hakios_fajita_install_defconfig: the reboot
@@ -46,7 +46,7 @@ if [ "${FLASHROOT:-0}" = 1 ]; then
 	RDSRC=flash
 	EXTRA="${EXTRA:+$EXTRA }root_ufs=ufs_darwin_sys"
 fi
-CMDLINE="$END epoch=$(date +%s) sb_delay=8${DEBUG:+ bootscreen=log} ${PRE:-} $ARGS $SOCARGS${EXTRA:+ $EXTRA}"
+CMDLINE="$END epoch=$(date +%s) sb_delay=8${DEBUG:+ bootscreen=log -v} ${PRE:-} $ARGS $SOCARGS${EXTRA:+ $EXTRA}"
 echo "mk-installimg.sh: cmdline=$CMDLINE"
 mkdir -p "$K/build" "$ROOT/out"
 cd "$K"
