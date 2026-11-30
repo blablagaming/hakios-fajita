@@ -3,6 +3,14 @@
 Every release of HakiOS for the OnePlus 6T. The full notes, with the known issues of each, are in [`releases/`](releases/)
 and on the [releases page](https://github.com/kiwiiiii-eth/hakios-fajita/releases). [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.8.7-beta] — 2026-11-30
+
+Update from 0.8.5 or 0.8.6: their kernel did not start an install (#5).
+
+### Fixed
+- The kernel takes iOS's root off the flash again (`root_ufs`, `FLASHROOT=1`, the default): 0.8.5's and 0.8.6's were built in a tree without it and went back to fastboot about 12 seconds in.
+- `mk-beta-kit.sh` refuses a kernel without it; the kernel's `make kernel` a tree that lacks part of `xnu/hakios.patch`.
+
 ## [0.8.6-beta] — 2026-11-30 (debug build, not a regular update)
 
 For phones Beta 0.8.5 does not start (#5); stay on 0.8.5 otherwise.

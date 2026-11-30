@@ -3,6 +3,14 @@
 HakiOS for OnePlus 6T 的每一個版本。完整說明（含各版已知問題）在 [`releases/`](releases/) 與
 [Releases 頁面](https://github.com/kiwiiiii-eth/hakios-fajita/releases)。[English](CHANGELOG.md)
 
+## [0.8.7-beta] — 2026-11-30
+
+裝過 0.8.5 或 0.8.6 的請更新：那兩版的核心安裝後開不起來（#5）。
+
+### 修正
+- 核心又能從快閃記憶體掛 iOS 的根目錄（`root_ufs`，預設的 `FLASHROOT=1`）：0.8.5、0.8.6 的核心是在缺這段的建置樹編的，開機約 12 秒就回到 fastboot。
+- `mk-beta-kit.sh` 會拒絕沒有這段的核心；核心的 `make kernel` 會拒絕缺了 `xnu/hakios.patch` 某部分的建置樹。
+
 ## [0.8.6-beta] — 2026-11-30（除錯版，不是一般更新）
 
 給 Beta 0.8.5 開不了機的手機（#5）；其他人請繼續用 0.8.5。

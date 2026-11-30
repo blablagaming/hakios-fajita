@@ -20,6 +20,10 @@ export PATH="$ROOT/hostbin:$REPO/hostbin:$PATH"
 want=$(cd "$K" && python3 tools/hakios-config.py builtin --sha)
 have=$(strings -a "$K/hakios-kernel" | grep -m1 '^hakios_builtin_args_sha=' | cut -d= -f2)
 [ "$have" = "$want" ] || { echo "mk-beta-kit.sh: the kernel's built-in arguments (${have:-none}) are not the configuration's ($want): make kernel" >&2; exit 1; }
+# the root off the flash, which install.sh takes by default (FLASHROOT=1): Beta 0.8.5's and 0.8.6's kernels were built in a
+# tree that lacked it (xnu/hakios.patch's root_ufs, iokit/bsddev/IOKitBSDInit.cpp) and an install did not start
+strings -a "$K/hakios-kernel" | grep -q "BSD root: %s, major %d, minor %d (root_ufs)" ||
+	{ echo "mk-beta-kit.sh: the kernel cannot take its root off the flash (no root_ufs): its xnu-src lacks part of xnu/hakios.patch" >&2; exit 1; }
 
 rm -rf "$OUT"; mkdir -p "$OUT/prebuilt/userland" "$OUT/notices"
 cp "$K/hakios-kernel" "$OUT/prebuilt/hakios-kernel"
