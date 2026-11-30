@@ -1,0 +1,28 @@
+"Reboot to" = "重開到";
+"Restart" = "重新開機";
+"Into iOS again" = "重新開進 iOS";
+"Fastboot (bootloader)" = "Fastboot（bootloader）";
+"The phone's own boot loader, for fastboot from a computer" = "手機原本的 bootloader，可以從電腦下 fastboot 指令";
+"Power off" = "關機";
+"Hold the power key to start it again" = "按住電源鍵才會再開機";
+
+"Restart the phone?" = "要重新開機嗎？";
+"Restart into fastboot?" = "要重開到 Fastboot 嗎？";
+"Power off the phone?" = "要關機嗎？";
+"Apps are closed and iOS starts again." = "所有 App 會關閉，iOS 重新啟動。";
+"The phone stops in the boot loader's fastboot screen. To come back to iOS: press the power key (START), or run fastboot reboot on a computer." = "手機會停在 bootloader 的 fastboot 畫面。要回 iOS：按電源鍵（START），或在電腦下 fastboot reboot。";
+"Apps are closed and the phone turns off." = "所有 App 會關閉，手機關機。";
+"Restart into fastboot" = "重開到 Fastboot";
+"Cancel" = "取消";
+
+"Restarting…" = "正在重新開機…";
+"Restarting into fastboot…" = "正在重開到 Fastboot…";
+"Powering off…" = "正在關機…";
+
+"This HakiOS kernel cannot restart into fastboot yet (it has no kern.hakios.reboot_to). Restart and power off still work." = "這版 HakiOS 核心還不能重開到 Fastboot（沒有 kern.hakios.reboot_to）。重新開機和關機照樣能用。";
+"Recovery is not offered: HakiOS's slot has no recovery of its own, and Android's is in the other slot." = "沒有 Recovery 選項：HakiOS 那個 slot 沒有自己的 recovery，Android 的在另一個 slot。";
+
+"It did not work" = "沒有成功";
+"OK" = "好";
+"The helper could not be started: %@" = "無法啟動輔助程式：%@";
+"The helper ended with status %d." = "輔助程式結束，狀態碼 %d。";

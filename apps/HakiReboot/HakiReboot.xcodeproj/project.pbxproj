@@ -1,0 +1,444 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		38F601292EABD002F5CF3880 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 0BB1727354B3D186B8E44DBC /* Localizable.strings */; };
+		5B3229AB68F3F50AB622E461 /* main.c in Sources */ = {isa = PBXBuildFile; fileRef = 8F63D90656DFD6FDBACD97C0 /* main.c */; };
+		680DED4F5126AC2570C4CD39 /* hakireboot-helper in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 406A098ED49548B4C3A329C1 /* hakireboot-helper */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		9C4E1D1BEADB53B975D912F6 /* HakiRebootApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37E62D433877E02E1C26EA42 /* HakiRebootApp.swift */; };
+		E7F2E5CA4C33206FF54FB01E /* RootSpawn.c in Sources */ = {isa = PBXBuildFile; fileRef = F0D18CC4086ED8D2F33C8041 /* RootSpawn.c */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A8CBD5C6D20099D53F1AB47F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FB4BD6A85D2AB880577EC216 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 632B3E769A99A8D3997ED765;
+			remoteInfo = "hakireboot-helper";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		D6017355BB7439566D92948A /* Embed Dependencies */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 6;
+			files = (
+				680DED4F5126AC2570C4CD39 /* hakireboot-helper in Embed Dependencies */,
+			);
+			name = "Embed Dependencies";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		37E62D433877E02E1C26EA42 /* HakiRebootApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HakiRebootApp.swift; sourceTree = "<group>"; };
+		406A098ED49548B4C3A329C1 /* hakireboot-helper */ = {isa = PBXFileReference; includeInIndex = 0; path = "hakireboot-helper"; sourceTree = BUILT_PRODUCTS_DIR; };
+		511C0A4D7941961D57860A80 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		7682DBE3778A7CE2ED5F710B /* HakiReboot-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "HakiReboot-Bridging-Header.h"; sourceTree = "<group>"; };
+		8F63D90656DFD6FDBACD97C0 /* main.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = main.c; sourceTree = "<group>"; };
+		A07A141B5DEB8CDF0DD10B1C /* HakiReboot.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HakiReboot.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AF392619F2F4B3C58C6A9B78 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		B839CD75A4990FA493D86A1C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		ECC6AC87FE2327657BC8A203 /* RootSpawn.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RootSpawn.h; sourceTree = "<group>"; };
+		F0D18CC4086ED8D2F33C8041 /* RootSpawn.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RootSpawn.c; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		19FDF18EB92E9A33534B7189 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				406A098ED49548B4C3A329C1 /* hakireboot-helper */,
+				A07A141B5DEB8CDF0DD10B1C /* HakiReboot.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		5DF0EB0C79B6F9CA199C6DDE /* HakiReboot */ = {
+			isa = PBXGroup;
+			children = (
+				7682DBE3778A7CE2ED5F710B /* HakiReboot-Bridging-Header.h */,
+				37E62D433877E02E1C26EA42 /* HakiRebootApp.swift */,
+				AF392619F2F4B3C58C6A9B78 /* Info.plist */,
+				F0D18CC4086ED8D2F33C8041 /* RootSpawn.c */,
+				ECC6AC87FE2327657BC8A203 /* RootSpawn.h */,
+				0BB1727354B3D186B8E44DBC /* Localizable.strings */,
+			);
+			path = HakiReboot;
+			sourceTree = "<group>";
+		};
+		BE7D22F457C81AFB1D168288 = {
+			isa = PBXGroup;
+			children = (
+				5DF0EB0C79B6F9CA199C6DDE /* HakiReboot */,
+				C2A4F84CE858869C7A245C51 /* Helper */,
+				19FDF18EB92E9A33534B7189 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C2A4F84CE858869C7A245C51 /* Helper */ = {
+			isa = PBXGroup;
+			children = (
+				8F63D90656DFD6FDBACD97C0 /* main.c */,
+			);
+			path = Helper;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		632B3E769A99A8D3997ED765 /* hakireboot-helper */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F4F90089EE35654FE009ECCF /* Build configuration list for PBXNativeTarget "hakireboot-helper" */;
+			buildPhases = (
+				39FDA739B5CFA9B9F0CA696D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "hakireboot-helper";
+			packageProductDependencies = (
+			);
+			productName = "hakireboot-helper";
+			productReference = 406A098ED49548B4C3A329C1 /* hakireboot-helper */;
+			productType = "com.apple.product-type.tool";
+		};
+		A6D0B3257E289CCF0118303C /* HakiReboot */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7368E2BB80B53A6A49C96DB2 /* Build configuration list for PBXNativeTarget "HakiReboot" */;
+			buildPhases = (
+				5E7DBD4477798879500861BA /* Sources */,
+				60C995496E88E36BFFAEE2A0 /* Resources */,
+				D6017355BB7439566D92948A /* Embed Dependencies */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8EBC04C388E5ACF64E7724B9 /* PBXTargetDependency */,
+			);
+			name = HakiReboot;
+			packageProductDependencies = (
+			);
+			productName = HakiReboot;
+			productReference = A07A141B5DEB8CDF0DD10B1C /* HakiReboot.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		FB4BD6A85D2AB880577EC216 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 4012BC23F30136587800CA87 /* Build configuration list for PBXProject "HakiReboot" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				"zh-Hant",
+			);
+			mainGroup = BE7D22F457C81AFB1D168288;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 19FDF18EB92E9A33534B7189 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A6D0B3257E289CCF0118303C /* HakiReboot */,
+				632B3E769A99A8D3997ED765 /* hakireboot-helper */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		60C995496E88E36BFFAEE2A0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				38F601292EABD002F5CF3880 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		39FDA739B5CFA9B9F0CA696D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5B3229AB68F3F50AB622E461 /* main.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5E7DBD4477798879500861BA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9C4E1D1BEADB53B975D912F6 /* HakiRebootApp.swift in Sources */,
+				E7F2E5CA4C33206FF54FB01E /* RootSpawn.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8EBC04C388E5ACF64E7724B9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 632B3E769A99A8D3997ED765 /* hakireboot-helper */;
+			targetProxy = A8CBD5C6D20099D53F1AB47F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		0BB1727354B3D186B8E44DBC /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				B839CD75A4990FA493D86A1C /* en */,
+				511C0A4D7941961D57860A80 /* zh-Hant */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		27C5283E5F208D0C134C3224 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		51E83DE0DC6C5F212336DE38 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		794C71FD948C1CC14C3B1970 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.hakios.hakireboot-helper";
+				PRODUCT_NAME = "hakireboot-helper";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BAB15024C79BED49B5BFD9CE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = HakiReboot/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hakios.reboot;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "HakiReboot/HakiReboot-Bridging-Header.h";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		DFDEF49E6AD217B1D9BBEED4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = HakiReboot/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hakios.reboot;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "HakiReboot/HakiReboot-Bridging-Header.h";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		E3A3DC2F632D71F7ED303CF4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.hakios.hakireboot-helper";
+				PRODUCT_NAME = "hakireboot-helper";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4012BC23F30136587800CA87 /* Build configuration list for PBXProject "HakiReboot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				51E83DE0DC6C5F212336DE38 /* Debug */,
+				27C5283E5F208D0C134C3224 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7368E2BB80B53A6A49C96DB2 /* Build configuration list for PBXNativeTarget "HakiReboot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BAB15024C79BED49B5BFD9CE /* Debug */,
+				DFDEF49E6AD217B1D9BBEED4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F4F90089EE35654FE009ECCF /* Build configuration list for PBXNativeTarget "hakireboot-helper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E3A3DC2F632D71F7ED303CF4 /* Debug */,
+				794C71FD948C1CC14C3B1970 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = FB4BD6A85D2AB880577EC216 /* Project object */;
+}
