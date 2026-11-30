@@ -21,6 +21,10 @@ older one the button is greyed out and Restart / Power off still work.
 ./build.sh          # xcodegen generate + xcodebuild + ad hoc signing with the entitlements -> out/HakiReboot.tipa
 ```
 
+It also makes `out/com.hakios.reboot_<version>_iphoneos-arm64.deb`, the same app as a rootless package for when TrollStore
+cannot install it: `dpkg -i` it as root (it goes to `/var/jb/Applications/HakiReboot.app`; its postinst runs
+`uicache -p`, as the TrollStore Persistence Helper was registered on this phone).
+
 Or open `HakiReboot.xcodeproj` in Xcode (regenerate it from `project.yml` with `xcodegen generate`). Xcode builds it
 unsigned; `build.sh` signs the app (`com.apple.private.persona-mgmt`) and its root helper.
 

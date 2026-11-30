@@ -21,3 +21,9 @@ cp -R "$APP" out/Payload/
 (cd out && zip -qry HakiReboot.tipa Payload)
 rm -rf out/Payload
 echo "build.sh: $(du -h out/HakiReboot.tipa | cut -f1) out/HakiReboot.tipa"
+# ... and the same app as a rootless package (/var/jb/Applications; dpkg -i, then uicache), for a phone where TrollStore
+# cannot install it
+VERSION=$(plutil -extract CFBundleShortVersionString raw "$APP/Info.plist")
+DEB=out/com.hakios.reboot_${VERSION}_iphoneos-arm64.deb
+python3 -I mkdeb.py "$APP" "$DEB" "$VERSION"
+echo "build.sh: $(du -h "$DEB" | cut -f1) $DEB"
