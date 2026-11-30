@@ -10,8 +10,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "2"
     # HakiOS runs iPhone X's iOS 16.5 (A11): arm64 only
     ARCHS: arm64
     # signed by build.sh (ad hoc, with the entitlements), installed by TrollStore: Xcode does not sign
@@ -45,6 +45,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.hakios.reboot
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_OBJC_BRIDGING_HEADER: HakiReboot/HakiReboot-Bridging-Header.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   hakireboot-helper:
     type: tool
     platform: iOS

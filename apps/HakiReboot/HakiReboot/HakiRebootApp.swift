@@ -1,5 +1,6 @@
 import Darwin
 import SwiftUI
+import UIKit
 
 @main
 struct HakiRebootApp: App {
@@ -21,16 +22,16 @@ enum Destination: String, CaseIterable, Identifiable {
     var title: LocalizedStringKey {
         switch self {
         case .restart: return "Restart"
-        case .bootloader: return "Fastboot (bootloader)"
+        case .bootloader: return "Fastboot"
         case .powerOff: return "Power off"
         }
     }
 
-    var detail: LocalizedStringKey {
+    var question: LocalizedStringKey {
         switch self {
-        case .restart: return "Into iOS again"
-        case .bootloader: return "The phone's own boot loader, for fastboot from a computer"
-        case .powerOff: return "Hold the power key to start it again"
+        case .restart: return "Restart?"
+        case .bootloader: return "Restart into fastboot?"
+        case .powerOff: return "Power off?"
         }
     }
 
@@ -42,129 +43,75 @@ enum Destination: String, CaseIterable, Identifiable {
         }
     }
 
-    var question: LocalizedStringKey {
+    var tint: Color {
         switch self {
-        case .restart: return "Restart the phone?"
-        case .bootloader: return "Restart into fastboot?"
-        case .powerOff: return "Power off the phone?"
-        }
-    }
-
-    var explanation: LocalizedStringKey {
-        switch self {
-        case .restart: return "Apps are closed and iOS starts again."
-        case .bootloader: return "The phone stops in the boot loader's fastboot screen. To come back to iOS: press the power key (START), or run fastboot reboot on a computer."
-        case .powerOff: return "Apps are closed and the phone turns off."
-        }
-    }
-
-    var action: LocalizedStringKey {
-        switch self {
-        case .restart: return "Restart"
-        case .bootloader: return "Restart into fastboot"
-        case .powerOff: return "Power off"
-        }
-    }
-
-    var progress: LocalizedStringKey {
-        switch self {
-        case .restart: return "Restarting…"
-        case .bootloader: return "Restarting into fastboot…"
-        case .powerOff: return "Powering off…"
+        case .restart: return .blue
+        case .bootloader: return .indigo
+        case .powerOff: return .red
         }
     }
 }
 
-/// What this kernel can do: kern.hakios.reboot_to is there only with the REBOOT8998 driver.
+/// kern.hakios.reboot_to is there only with the kernel's REBOOT8998 driver.
 enum Kernel {
-    static func string(_ name: String) -> String? {
+    static var canRestartIntoFastboot: Bool {
         var size = 0
-        guard sysctlbyname(name, nil, &size, nil, 0) == 0, size > 0 else { return nil }
-        var buffer = [CChar](repeating: 0, count: size + 1)
-        guard sysctlbyname(name, &buffer, &size, nil, 0) == 0 else { return nil }
-        return String(cString: buffer)
+        return sysctlbyname("kern.hakios.reboot_to", nil, &size, nil, 0) == 0
     }
-
-    static var canRestartIntoFastboot: Bool { string("kern.hakios.reboot_to") != nil }
 }
 
 struct ContentView: View {
     @State private var asking: Destination?
-    @State private var working: Destination?
+    @State private var working = false
     @State private var failure: String?
     private let fastboot = Kernel.canRestartIntoFastboot
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    ForEach(Destination.allCases) { destination in
-                        Button {
-                            asking = destination
-                        } label: {
-                            row(destination)
-                        }
-                        .disabled(working != nil || (destination == .bootloader && !fastboot))
-                    }
-                } footer: {
-                    if !fastboot {
-                        Text("This HakiOS kernel cannot restart into fastboot yet (it has no kern.hakios.reboot_to). Restart and power off still work.")
-                    }
-                }
-                Section {
-                    Text("Recovery is not offered: HakiOS's slot has no recovery of its own, and Android's is in the other slot.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .navigationTitle("Reboot to")
-            .confirmationDialog(asking?.question ?? "", isPresented: isAsking, titleVisibility: .visible,
-                                presenting: asking) { destination in
-                Button(role: destination == .restart ? nil : .destructive) {
-                    go(destination)
+        VStack(spacing: 14) {
+            ForEach(Destination.allCases) { destination in
+                let available = destination != .bootloader || fastboot
+                Button {
+                    asking = destination
                 } label: {
-                    Text(destination.action)
+                    Row(destination: destination)
                 }
-                Button("Cancel", role: .cancel) {}
-            } message: { destination in
-                Text(destination.explanation)
+                .buttonStyle(Press())
+                .disabled(working || !available)
+                .opacity(available ? 1 : 0.4)
             }
-            .alert("It did not work", isPresented: isFailing) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(verbatim: failure ?? "")
-            }
-            .overlay {
-                if let working {
-                    VStack(spacing: 14) {
-                        ProgressView()
-                            .controlSize(.large)
-                        Text(working.progress)
-                            .font(.headline)
-                    }
-                    .padding(28)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                }
-            }
-        }
-    }
-
-    private func row(_ destination: Destination) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: destination.symbol)
-                .font(.title2)
-                .frame(width: 32)
-                .foregroundStyle(destination == .powerOff ? Color.red : Color.accentColor)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(destination.title)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.primary)
-                Text(destination.detail)
-                    .font(.subheadline)
+            if !fastboot {
+                Text("Fastboot needs a newer HakiOS kernel")
+                    .font(.footnote)
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(.vertical, 6)
+        .padding(.horizontal, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+        .confirmationDialog(asking?.question ?? "", isPresented: isAsking, titleVisibility: .visible,
+                            presenting: asking) { destination in
+            Button(role: destination == .restart ? nil : .destructive) {
+                go(destination)
+            } label: {
+                Text(destination.title)
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+        .alert("It did not work", isPresented: isFailing) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(verbatim: failure ?? "")
+        }
+        .overlay {
+            if working {
+                ZStack {
+                    Color.black.opacity(0.3).ignoresSafeArea()
+                    ProgressView()
+                        .controlSize(.large)
+                        .tint(.white)
+                }
+            }
+        }
     }
 
     private var isAsking: Binding<Bool> {
@@ -177,7 +124,7 @@ struct ContentView: View {
 
     /// The helper, as root; it only comes back when it could not do it (otherwise the phone is going down).
     private func go(_ destination: Destination) {
-        working = destination
+        working = true
         let helper = Bundle.main.bundlePath + "/hakireboot-helper"
         DispatchQueue.global(qos: .userInitiated).async {
             var buffer = [CChar](repeating: 0, count: 1024)
@@ -185,7 +132,7 @@ struct ContentView: View {
             let said = String(cString: buffer).trimmingCharacters(in: .whitespacesAndNewlines)
             DispatchQueue.main.async {
                 guard status != 0 else { return }
-                working = nil
+                working = false
                 if status < 0 {
                     let format = NSLocalizedString("The helper could not be started: %@", comment: "")
                     failure = String(format: format, String(cString: strerror(-status)))
@@ -196,5 +143,36 @@ struct ContentView: View {
                 }
             }
         }
+    }
+}
+
+/// One button: its mark in its colour, and one word.
+struct Row: View {
+    let destination: Destination
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: destination.symbol)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(destination.tint)
+                .frame(width: 30)
+            Text(destination.title)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.primary)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 22)
+        .frame(maxWidth: .infinity, minHeight: 72)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+}
+
+/// A press that answers the finger: a little smaller and lighter while held.
+struct Press: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }

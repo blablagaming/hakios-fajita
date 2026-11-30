@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		152D6EF57BAF8E8E2BAAD5AF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FF20B09401FCE9904924AB13 /* Assets.xcassets */; };
 		38F601292EABD002F5CF3880 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 0BB1727354B3D186B8E44DBC /* Localizable.strings */; };
 		5B3229AB68F3F50AB622E461 /* main.c in Sources */ = {isa = PBXBuildFile; fileRef = 8F63D90656DFD6FDBACD97C0 /* main.c */; };
 		680DED4F5126AC2570C4CD39 /* hakireboot-helper in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 406A098ED49548B4C3A329C1 /* hakireboot-helper */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -49,6 +50,7 @@
 		B839CD75A4990FA493D86A1C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		ECC6AC87FE2327657BC8A203 /* RootSpawn.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RootSpawn.h; sourceTree = "<group>"; };
 		F0D18CC4086ED8D2F33C8041 /* RootSpawn.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RootSpawn.c; sourceTree = "<group>"; };
+		FF20B09401FCE9904924AB13 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -64,6 +66,7 @@
 		5DF0EB0C79B6F9CA199C6DDE /* HakiReboot */ = {
 			isa = PBXGroup;
 			children = (
+				FF20B09401FCE9904924AB13 /* Assets.xcassets */,
 				7682DBE3778A7CE2ED5F710B /* HakiReboot-Bridging-Header.h */,
 				37E62D433877E02E1C26EA42 /* HakiRebootApp.swift */,
 				AF392619F2F4B3C58C6A9B78 /* Info.plist */,
@@ -168,6 +171,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				152D6EF57BAF8E8E2BAAD5AF /* Assets.xcassets in Resources */,
 				38F601292EABD002F5CF3880 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -252,7 +256,7 @@
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGNING_REQUIRED = NO;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -265,7 +269,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -313,7 +317,7 @@
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGNING_REQUIRED = NO;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -332,7 +336,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

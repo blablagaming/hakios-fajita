@@ -3,3 +3,4 @@
 
 open     prebuilt/u-boot.bin           U-Boot v2026.07 (GPL-2.0+) with HakiOS's U-Boot patch (github.com/oosexgang/hakios-uefi, branch mac, 1c65228, u-boot/) and this repository's u-boot/files and u-boot/patches; how to rebuild it: README.md, "U-Boot"
 pending  prebuilt/device-tree.dtb      the OnePlus 6T's device tree as its Android boot image carries it (Linux sources, GPL-2.0); used only to pack the boot image; confirm the headers, or have each user take it from their own phone
+open     apps/HakiReboot/HakiReboot/Assets.xcassets/AppIcon.appiconset/icon-1024.png  HakiReboot's icon, drawn by apps/HakiReboot/icon.swift (this repository's code; no third-party art, no SF Symbol)
