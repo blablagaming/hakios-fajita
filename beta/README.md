@@ -91,6 +91,7 @@ Options: `TARGET=a|b` the slot; `EXTRA="gnss=1"` more kernel arguments; `DEBUG=1
 - **Bluetooth** — Pair a Mac, AirPods or a BLE keyboard (Settings → Bluetooth). With `run.sh`, pair again every run
 - **Cameras** — The Camera app: the main camera and the front one, photos and videos
 - **TrollStore** — On the home screen; install an IPA from Files or Safari
+- **HakiReboot** — On the home screen: restart into iOS, into the bootloader's fastboot, or power off (`HAKIREBOOT=0 ./setup.sh` leaves it out)
 - **Location** — `gnss=1` (experimental): outdoors, Google Maps in Safari (Apple Maps needs an activated device)
 
 ## Known issues
@@ -200,6 +201,7 @@ iOS 裡的關機、重新開機都能用，強制重開也安全（磁碟區有�
 - **藍牙** — 配對 Mac、AirPods 或 BLE 鍵盤（設定 → 藍牙）。用 `run.sh` 時每一輪都要重新配對
 - **相機** — 相機 App 的主鏡頭與前鏡頭，能拍照、錄影
 - **TrollStore** — 在主畫面上；可從「檔案」或 Safari 安裝 IPA
+- **HakiReboot** — 在主畫面上：重新開機、重開到 bootloader 的 fastboot，或關機（`HAKIREBOOT=0 ./setup.sh` 可不裝）
 - **定位** — `gnss=1`（實驗中）：到戶外用 Safari 開 Google 地圖（Apple 地圖需要已啟用的裝置）
 
 ## 已知問題

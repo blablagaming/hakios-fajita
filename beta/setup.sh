@@ -11,6 +11,7 @@
 #   5. unpacks your IPSW (sysimage/unpack.sh, about 5 minutes)
 #   6. fills the kit's blank loader with the identity from your IPSW's device tree, and packs the USB boot image
 #   7. makes your SSH keys (work/hakios-xnu-kernel/ssh/, never shared) and fetches the package manager's prefix
+#      (with TrollStore and HakiReboot in it; TROLLSTORE=0, HAKIREBOOT=0 leave them out)
 #   8. builds root.apfs and system.apfs (about 5 minutes)
 # Then ./run.sh boots it from the Mac (nothing flashed: the phone keeps Android, a reboot goes back to it), or
 # ./install.sh puts it on the phone, which then starts iOS by itself (see README.md: it erases Android's data).
@@ -130,6 +131,12 @@ cp "$K/ssh/client_ed25519.pub" "$K/ssh/authorized_keys"
 [ -d "$K/jb/root/var/jb" ] || (cd "$K" && tools/mk-jb.sh)
 # (TrollStore, new in 0.6, into a prefix that an earlier setup.sh built; TROLLSTORE=0 leaves it out)
 [ "${TROLLSTORE:-1}" = 0 ] || [ -x "$K/jb/root/var/jb/usr/libexec/hakios-trollstore" ] || (cd "$K" && tools/jb-trollstore.sh)
+# (HakiReboot: restart into iOS, into fastboot or power off, from the home screen; the kit's copy, put in again each time so
+# that an update brings its own; HAKIREBOOT=0 leaves it out. The prefix's applications are registered at boot: prep.sh)
+rm -rf "$K/jb/root/var/jb/Applications/HakiReboot.app"
+if [ "${HAKIREBOOT:-1}" != 0 ] && [ -d "$KIT/prebuilt/HakiReboot.app" ]; then
+	cp -R "$KIT/prebuilt/HakiReboot.app" "$K/jb/root/var/jb/Applications/"
+fi
 
 # --- 8. the images ----------------------------------------------------------------------------------
 say "8/8 root.apfs and system.apfs (about 5 minutes)"

@@ -43,6 +43,15 @@ for f in "$K"/userland/obj/*; do
 	cp "$f" "$OUT/prebuilt/userland/"
 done
 cp "$K/userland/hello" "$OUT/prebuilt/userland/hello"      # (built beside obj/, not in it; PREBUILT=1 takes it from prebuilt/)
+# HakiReboot (apps/HakiReboot), built and signed here, since a tester has no Xcode; setup.sh puts it in the prefix. Its
+# Fastboot button needs the kernel's REBOOT8998 (kern.hakios.reboot_to): a kit without it would ship a dead button.
+# HAKIREBOOT=0 leaves it out.
+if [ "${HAKIREBOOT:-1}" != 0 ]; then
+	strings -a "$K/hakios-kernel" | grep -q "^reboot8998: " ||
+		{ echo "mk-beta-kit.sh: the kernel has no REBOOT8998, which HakiReboot's Fastboot needs (HAKIREBOOT=0 leaves the app out)" >&2; exit 1; }
+	"$REPO/apps/HakiReboot/build.sh" >/dev/null || { echo "mk-beta-kit.sh: HakiReboot did not build" >&2; exit 1; }
+	cp -R "$REPO/apps/HakiReboot/out/build/Release-iphoneos/HakiReboot.app" "$OUT/prebuilt/"
+fi
 cp "$REPO/beta/setup.sh" "$REPO/beta/run.sh" "$REPO/beta/install.sh" "$REPO/beta/uninstall.sh" "$REPO/beta/switch.sh" \
 	"$REPO/beta/lib-install.sh" "$REPO/beta/README.md" "$OUT/"
 cp "$REPO/beta/NOTICE.md" "$OUT/notices/"
