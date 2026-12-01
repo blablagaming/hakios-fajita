@@ -79,8 +79,9 @@ progress 0.2
 serial=$(getprop ro.serialno); [ -n "$serial" ] || serial=unknown
 BK="$(dirname "$ZIP")/HakiOS-6T-backup/$serial"
 if ! mkdir -p "$BK" 2> /dev/null || ! touch "$BK/.w" 2> /dev/null; then
-	BK=$TMP/backup; mkdir -p "$BK"
-	ui "  (the package's folder is read only: the backup stays in $BK until TWRP restarts)"
+	BK=/tmp/HakiOS-6T-backup/$serial; mkdir -p "$BK" || die "no room for the backup"
+	ui "  (the package's folder is read only, as with adb sideload: the backup is in $BK until TWRP"
+	ui "  restarts; from the computer: adb pull /tmp/HakiOS-6T-backup)"
 fi
 rm -f "$BK/.w"
 stamp=$(date +%Y%m%d-%H%M%S)
