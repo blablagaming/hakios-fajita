@@ -55,7 +55,9 @@ fi
 cp "$REPO/beta/setup.sh" "$REPO/beta/run.sh" "$REPO/beta/install.sh" "$REPO/beta/uninstall.sh" "$REPO/beta/switch.sh" \
 	"$REPO/beta/lib-install.sh" "$REPO/beta/README.md" "$OUT/"
 cp "$REPO/beta/NOTICE.md" "$OUT/notices/"
-chmod +x "$OUT/setup.sh" "$OUT/run.sh" "$OUT/install.sh" "$OUT/uninstall.sh" "$OUT/switch.sh"
+# (twrp.sh: a TWRP package of an install, made from the owner's own system image; its installer in twrp/)
+mkdir -p "$OUT/twrp"; cp "$REPO/beta/twrp.sh" "$OUT/"; cp "$REPO/beta/twrp/update-binary" "$OUT/twrp/"
+chmod +x "$OUT/setup.sh" "$OUT/run.sh" "$OUT/install.sh" "$OUT/uninstall.sh" "$OUT/switch.sh" "$OUT/twrp.sh" "$OUT/twrp/update-binary"
 
 # nothing that must not leave this machine
 bad=

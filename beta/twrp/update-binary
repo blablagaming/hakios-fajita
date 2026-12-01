@@ -1,0 +1,129 @@
+#!/sbin/sh
+# HakiOS on the OnePlus 6T: the installer of a TWRP package made by the kit's ./twrp.sh, with the owner's own system
+# image. It updates a phone HakiOS is installed on, as ./install.sh run again does (its steps 3 and 4):
+#
+#   1. checks the package (every file against info.txt) before anything is written
+#   2. keeps the boot partition it replaces and darwin's first block next to the package (HakiOS-6T-backup/<serial>/)
+#   3. the system image into darwin as the loader writes it (xnuloader/loader.c, "The system image in darwin"): the
+#      header cleared, the image from 1 MiB on, read back and compared, the header written last -- so that a write cut
+#      short leaves no header, and the loader starts nothing from it
+#   4. the boot image into HakiOS's slot, read back and compared
+#
+# Nothing else: not the partition table, not darwin past the system area (the data volume, /private/var, is kept), not
+# Android's slot, dtbo or vbmeta. A phone without darwin is not touched: its first install is ./install.sh.
+#
+# TWRP runs it as: update-binary API OUTFD ZIP. HAKIOS_BYNAME, HAKIOS_TMP and HAKIOS_FD are for a test away from a phone.
+# Numbers past 2^31 are only ever passed to dd and head, never to the shell's arithmetic (32 bits in mksh).
+OUTFD=$2
+ZIP=$3
+BYNAME=${HAKIOS_BYNAME:-/dev/block/bootdevice/by-name}
+TMP=${HAKIOS_TMP:-/tmp/hakios}
+FD=${HAKIOS_FD:-/proc/self/fd/$OUTFD}
+
+ui() { printf 'ui_print %s\nui_print\n' "$*" > "$FD"; }
+progress() { printf 'set_progress %s\n' "$1" > "$FD"; }
+uncache() { sync; echo 3 2> /dev/null > /proc/sys/vm/drop_caches; }     # reads after it come from the flash
+die() { ui "! $*"; ui "! Stopped."; exit 1; }
+sha() { sha256sum | cut -d' ' -f1; }
+
+ui "HakiOS for the OnePlus 6T: update from TWRP"
+for t in unzip dd head sha256sum cmp blockdev getprop readlink grep cut sync date; do
+	command -v $t > /dev/null 2>&1 || die "this recovery has no $t"
+done
+
+# --- the package ---------------------------------------------------------------------------------------------------
+rm -rf "$TMP"; mkdir -p "$TMP" || die "no room in $TMP"
+unzip -o -q "$ZIP" hakios/info.txt hakios/header.bin -d "$TMP" || die "the package is damaged (no hakios/info.txt)"
+. "$TMP/hakios/info.txt"
+[ -n "$IMG_SHA256" ] && [ -n "$BOOT_SHA256" ] && [ -n "$HDR_SHA256" ] || die "the package is damaged (info.txt)"
+ui "  $VERSION, system image $IMG_MB MB, boot image $BOOT_MB MB"
+
+# --- the phone -----------------------------------------------------------------------------------------------------
+phone="$(getprop ro.product.device) $(getprop ro.build.product) $(getprop ro.product.model)"
+case "$phone" in
+*fajita*|*OnePlus6T*|*ONEPLUS\ A6013*|*ONEPLUS\ A6010*) ;;
+*) die "this is for the OnePlus 6T (fajita); this phone says: $phone" ;;
+esac
+DARWIN=$BYNAME/darwin
+[ -e "$DARWIN" ] || die "no partition darwin: this package updates an installed phone; install first with the kit's ./install.sh"
+DW=$(readlink -f "$DARWIN")
+sectors=$(blockdev --getsz "$DW") || die "darwin's size does not read"
+dw_mb=$((sectors / 2048))
+[ "$dw_mb" -ge "$MIN_DARWIN_MB" ] || die "darwin is $dw_mb MB: smaller than HakiOS makes it ($MIN_DARWIN_MB MB)"
+[ $((IMG_MB + 1)) -le "$SYS_AREA_MB" ] || die "the system image is larger than darwin's system area"
+
+# HakiOS's slot: the one whose boot partition holds HakiOS's loader (its payload says rdsrc=); both: the one TWRP was
+# started from (the active one)
+CUR=$(getprop ro.boot.slot_suffix); CUR=${CUR#_}
+has_hakios() { [ -e "$BYNAME/boot_$1" ] && dd if="$BYNAME/boot_$1" bs=1048576 count=64 2> /dev/null | grep -q 'rdsrc='; }
+A=; B=
+has_hakios a && A=1
+has_hakios b && B=1
+if [ -n "$A" ] && [ -n "$B" ]; then
+	case "$CUR" in a|b) TARGET=$CUR ;; *) die "both slots hold HakiOS and TWRP gives no current slot" ;; esac
+elif [ -n "$A" ]; then TARGET=a
+elif [ -n "$B" ]; then TARGET=b
+else die "no slot holds HakiOS: install first with the kit's ./install.sh"
+fi
+BOOT=$BYNAME/boot_$TARGET
+ui "  darwin $dw_mb MB; HakiOS in slot $TARGET (TWRP started from slot ${CUR:-?})"
+
+# --- 1. every file of the package, before anything is written ------------------------------------------------------
+ui "1. checking the package (about a minute)"
+[ "$(sha < "$TMP/hakios/header.bin")" = "$HDR_SHA256" ] || die "the package is damaged (header.bin)"
+[ "$(unzip -p "$ZIP" hakios/boot.img | sha)" = "$BOOT_SHA256" ] || die "the package is damaged (boot.img)"
+[ "$(unzip -p "$ZIP" hakios/system.apfs | sha)" = "$IMG_SHA256" ] || die "the package is damaged (system.apfs): copy it again"
+progress 0.2
+
+# --- 2. what is replaced, kept ---------------------------------------------------------------------------------------
+serial=$(getprop ro.serialno); [ -n "$serial" ] || serial=unknown
+BK="$(dirname "$ZIP")/HakiOS-6T-backup/$serial"
+if ! mkdir -p "$BK" 2> /dev/null || ! touch "$BK/.w" 2> /dev/null; then
+	BK=$TMP/backup; mkdir -p "$BK"
+	ui "  (the package's folder is read only: the backup stays in $BK until TWRP restarts)"
+fi
+rm -f "$BK/.w"
+stamp=$(date +%Y%m%d-%H%M%S)
+dd if="$BOOT" of="$BK/boot_$TARGET-$stamp.img" bs=1048576 2> /dev/null || die "boot_$TARGET could not be kept"
+dd if="$DW" of="$BK/darwin-block0-$stamp.bin" bs=4096 count=1 2> /dev/null || die "darwin's header could not be kept"
+sync
+ui "2. kept: boot_$TARGET and darwin's header in $BK"
+
+# --- 3. the system image into darwin ---------------------------------------------------------------------------------
+ui "3. writing the system image into darwin (about three minutes)"
+dd if=/dev/zero of="$DW" bs=4096 count=1 conv=notrunc 2> /dev/null && sync || die "darwin's header could not be cleared"
+unzip -p "$ZIP" hakios/system.apfs | dd of="$DW" bs=1048576 seek=1 conv=notrunc 2> /dev/null ||
+	die "writing the system image failed: install the package again (until then HakiOS does not start)"
+if [ "$IMG_PAD" != 0 ]; then
+	dd if=/dev/zero of="$DW" bs=1 seek="$IMG_END" count="$IMG_PAD" conv=notrunc 2> /dev/null || die "padding the image failed"
+fi
+uncache
+progress 0.6
+ui "   reading it back"
+got=$(dd if="$DW" bs=1048576 skip=1 count="$IMG_MB" 2> /dev/null | head -c "$IMG_BYTES" | sha)
+[ "$got" = "$IMG_SHA256" ] || die "the system image read back is not the package's: install the package again (until then HakiOS does not start)"
+dd if="$TMP/hakios/header.bin" of="$DW" bs=4096 count=1 conv=notrunc 2> /dev/null && sync || die "darwin's header could not be written"
+uncache
+dd if="$DW" of="$TMP/header.back" bs=4096 count=1 2> /dev/null
+cmp -s "$TMP/header.back" "$TMP/hakios/header.bin" || die "darwin's header read back is not the package's"
+ui "   written and read back"
+progress 0.85
+
+# --- 4. the boot image -------------------------------------------------------------------------------------------------
+ui "4. the boot image into boot_$TARGET"
+unzip -p "$ZIP" hakios/boot.img | dd of="$BOOT" bs=1048576 conv=notrunc 2> /dev/null && sync ||
+	die "writing boot_$TARGET failed: put $BK/boot_$TARGET-$stamp.img back with TWRP's Install Image"
+uncache
+got=$(dd if="$BOOT" bs=1048576 count="$BOOT_MB" 2> /dev/null | head -c "$BOOT_BYTES" | sha)
+[ "$got" = "$BOOT_SHA256" ] || die "boot_$TARGET read back is not the package's: put $BK/boot_$TARGET-$stamp.img back with TWRP's Install Image"
+progress 1
+
+if [ "$TARGET" = "$CUR" ]; then
+	ui "Done. Reboot > System starts HakiOS (slot $TARGET)."
+else
+	ui "Done. HakiOS is in slot $TARGET, not the active one ($CUR):"
+	case "$TARGET" in a) up=A ;; *) up=B ;; esac
+	ui "Reboot > Slot $up, then Reboot > System."
+fi
+rm -rf "$TMP"
+exit 0
