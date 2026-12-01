@@ -157,10 +157,10 @@ ui "  Vol+  Install"
 ui "  Vol-  Preview: every step, nothing written"
 MODE=install
 if command -v getevent > /dev/null 2>&1; then
-	case "$(key 60)" in
+	case "$(key 120)" in
 	up) MODE=install ;;
 	down) MODE=preview ;;
-	*) rule; ui "No key in 60 s: nothing was written."; ui "Install the package again to begin."; rule; exit 1 ;;
+	*) rule; ui "No key in 2 minutes: nothing was written."; ui "Install the package again to begin."; rule; exit 1 ;;
 	esac
 else
 	ui "  (no getevent here: installing, as swiped)"
