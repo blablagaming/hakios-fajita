@@ -3,6 +3,19 @@
 Every release of HakiOS for the OnePlus 6T. The full notes, with the known issues of each, are in [`releases/`](releases/)
 and on the [releases page](https://github.com/kiwiiiii-eth/hakios-fajita/releases). [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.8.8-beta] — 2026-12-01
+
+### Fixed
+- TrollStore and the apps it installs (e.g. YouTube) open again: SpringBoard trusts every app's signature.
+- Safari no longer closes on a long press on a picture: CoreImage draws through HakiOS's GPU layer.
+
+### Changed
+- The window server uses about 30% less CPU per frame; late frames on page swipes 13% → 3%.
+
+### Added
+- HakiReboot on the home screen: restart, fastboot, power off (`HAKIREBOOT=0` leaves it out).
+- `setup.sh` checks for `ldid` (`brew install ldid`).
+
 ## [0.8.7-beta] — 2026-11-30
 
 Update from 0.8.5 or 0.8.6: their kernel did not start an install (#5).

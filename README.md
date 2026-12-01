@@ -11,7 +11,7 @@
 [![Stars](https://img.shields.io/github/stars/kiwiiiii-eth/hakios-fajita?color=e3b341)](https://github.com/kiwiiiii-eth/hakios-fajita/stargazers)
 [![Downloads](https://img.shields.io/github/downloads/kiwiiiii-eth/hakios-fajita/total?color=555)](https://github.com/kiwiiiii-eth/hakios-fajita/releases)
 
-[繁體中文](README.zh-TW.md) · [Install guide](beta/README.md) · [Release notes](releases/v0.8.7-beta.md) · [Changelog](CHANGELOG.md) · [Docs](#documentation)
+[繁體中文](README.zh-TW.md) · [Install guide](beta/README.md) · [Release notes](releases/v0.8.8-beta.md) · [Changelog](CHANGELOG.md) · [Docs](#documentation)
 
 🧪 **iOS 26 debug build (in progress)**: [status](docs/ios26.md) · [sources (`ios26` branch)](https://github.com/kiwiiiii-eth/hakios-xnu-kernel/tree/ios26)
 
@@ -98,11 +98,11 @@ Every driver behind these, and how the 6T compares with upstream's phone: [Hardw
 
 You need a **OnePlus 6T** (fajita) with an **unlocked bootloader**, a **Mac** with [Homebrew](https://brew.sh), Apple's
 **iOS 16.5 IPSW for iPhone X** (build 20F66, downloaded by you) and about 15 GB of free disk. Get
-`hakios-6t-v0.8.7-beta.tar.gz` from the [latest release](https://github.com/kiwiiiii-eth/hakios-fajita/releases/latest):
+`hakios-6t-v0.8.8-beta.tar.gz` from the [latest release](https://github.com/kiwiiiii-eth/hakios-fajita/releases/latest):
 
 ```sh
 brew install python sevenzip zstd coreutils android-platform-tools ldid
-tar xzf hakios-6t-v0.8.7-beta.tar.gz && cd hakios-6t-v0.8.7-beta
+tar xzf hakios-6t-v0.8.8-beta.tar.gz && cd hakios-6t-v0.8.8-beta
 ./setup.sh ~/Downloads/iPhone10,3,iPhone10,6_16.5_20F66_Restore.ipsw   # once
 ./run.sh        # try it from the Mac: nothing is flashed
 ./install.sh    # or install it: the phone then starts iOS by itself

@@ -3,6 +3,19 @@
 HakiOS for OnePlus 6T 的每一個版本。完整說明（含各版已知問題）在 [`releases/`](releases/) 與
 [Releases 頁面](https://github.com/kiwiiiii-eth/hakios-fajita/releases)。[English](CHANGELOG.md)
 
+## [0.8.8-beta] — 2026-12-01
+
+### 修正
+- TrollStore 和它裝的 App（例如 YouTube）又能打開了：SpringBoard 信任每個 App 的簽章。
+- Safari 長按圖片不再閃退：CoreImage 經 HakiOS 的 GPU 層繪製。
+
+### 變更
+- 視窗伺服器每幀少用約 30% CPU；翻頁的晚到幀 13% → 3%。
+
+### 新增
+- 主畫面上的 HakiReboot：重新開機、fastboot、關機（`HAKIREBOOT=0` 可不裝）。
+- `setup.sh` 會檢查 `ldid`（`brew install ldid`）。
+
 ## [0.8.7-beta] — 2026-11-30
 
 裝過 0.8.5 或 0.8.6 的請更新：那兩版的核心安裝後開不起來（#5）。

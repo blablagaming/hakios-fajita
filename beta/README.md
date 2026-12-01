@@ -100,6 +100,7 @@ Options: `TARGET=a|b` the slot; `EXTRA="gnss=1"` more kernel arguments; `DEBUG=1
 - The hotspot runs 802.11g/a (up to 54 Mbps); cellular data is tested only with FarEasTone (Taiwan), roaming not at all.
 - No calls; SMS are not kept; no App Store or Apple ID. `neofetch` says "iPhone X" (the user space believes it is one).
 - `./run.sh` may stop right at the start now and then (the system image sent over USB arrived damaged): run it again.
+- Files: "On My iPhone" is not available. A long press on a picture in Photos or Notes may still close them.
 
 ## When something goes wrong
 
@@ -210,6 +211,7 @@ iOS 裡的關機、重新開機都能用，強制重開也安全（磁碟區有�
 - 熱點是 802.11g/a（最快 54 Mbps）；行動數據只在遠傳（台灣）實測過，漫遊完全沒測。
 - 不能打電話；簡訊不會保存；不能用 App Store、Apple ID。`neofetch` 顯示 iPhone X（使用者空間以為自己是 iPhone X）。
 - `./run.sh` 偶爾會一開機就停（經 USB 傳過去的系統映像傳壞了）：再跑一次就好。
+- 檔案：「我的 iPhone」無法使用。照片、備忘錄長按圖片仍可能閃退。
 
 ## 出問題時
 
