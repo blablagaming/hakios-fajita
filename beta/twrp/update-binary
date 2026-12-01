@@ -12,7 +12,7 @@
 # Nothing else: not the partition table, not darwin past the system area (the data volume, /private/var, is kept), not
 # Android's slot, dtbo or vbmeta. A phone without darwin is not touched: its first install is ./install.sh.
 #
-# On the screen: the banner, the phone and the package, then two questions on the volume keys -- Vol+ install, Vol-
+# On the screen: the banner, the phone and the package, then two questions on the volume keys -- Vol+ twice install, Vol-
 # preview (every step shown, nothing written: the package checked, the image decompressed, darwin compared with it);
 # then the screen's top, the iPhone X's notch or the Dynamic Island (the package carries both boot images) -- and a bar
 # every 10% of the long steps, from /proc/PID/io of the program doing the work. A buzz at the end.
@@ -153,12 +153,15 @@ kv "Keeps" "/private/var, Android, dtbo, vbmeta"
 thin
 
 # --- the two questions ---------------------------------------------------------------------------------------------
-ui "  Vol+  Install"
-ui "  Vol-  Preview: every step, nothing written"
+# (installing takes Vol+ twice: a press that only wakes the screen is not taken for it)
+ui "  Vol+ twice  Install"
+ui "  Vol-        Preview: every step, nothing written"
 MODE=install
 if command -v getevent > /dev/null 2>&1; then
 	case "$(key 120)" in
-	up) MODE=install ;;
+	up)
+		ui "  Vol+ again within 5 s to install"
+		if [ "$(key 5)" = up ]; then MODE=install; else MODE=preview; fi ;;
 	down) MODE=preview ;;
 	*) rule; ui "No key in 2 minutes: nothing was written."; ui "Install the package again to begin."; rule; exit 1 ;;
 	esac
