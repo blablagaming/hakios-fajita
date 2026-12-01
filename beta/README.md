@@ -8,7 +8,7 @@ OPiOS (OP for OnePlus): iOS 16.5 on a OnePlus 6T, two ways: **from the Mac** (`.
 ## 1. What you need
 
 - **Phone** — A **OnePlus 6T** (fajita; not the 6, not the T-Mobile 6T) with an **unlocked bootloader**, running OxygenOS; any of its configurations ([which 6T](#which-6t))
-- **Mac** — Apple silicon (tested) or Intel (untried), with [Homebrew](https://brew.sh): `brew install python sevenzip zstd coreutils android-platform-tools`
+- **Mac** — Apple silicon (tested) or Intel (untried), with [Homebrew](https://brew.sh): `brew install python sevenzip zstd coreutils android-platform-tools ldid`
 - **iOS** — Apple's **iOS 16.5 IPSW for iPhone X** (iPhone10,3/10,6, build 20F66, 6.2 GB), downloaded by you, e.g. from https://ipsw.me/iPhone10,3
 - **Space** — About **15 GB** free, and a USB cable
 
@@ -123,7 +123,7 @@ OPiOS（OP 是 OnePlus 的縮寫）讓 OnePlus 6T 跑 iOS 16.5，兩種用法：
 ## 1. 需要準備
 
 - **手機** — **已解鎖 bootloader 的 OnePlus 6T**（fajita，不是 6，也不是 T-Mobile 版 6T），系統是 OxygenOS；任何一種配置都可以（[機型配置](#機型配置)）
-- **Mac** — Apple Silicon（已測）或 Intel（未實測），裝好 [Homebrew](https://brew.sh) 後執行 `brew install python sevenzip zstd coreutils android-platform-tools`
+- **Mac** — Apple Silicon（已測）或 Intel（未實測），裝好 [Homebrew](https://brew.sh) 後執行 `brew install python sevenzip zstd coreutils android-platform-tools ldid`
 - **iOS** — 自己下載的 **iPhone X iOS 16.5 IPSW**（iPhone10,3/10,6，20F66，6.2 GB），例如 https://ipsw.me/iPhone10,3
 - **空間** — 約 **15 GB**，以及一條 USB 線
 

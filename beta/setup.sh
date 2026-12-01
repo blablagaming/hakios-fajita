@@ -35,10 +35,11 @@ die() { printf '\nsetup.sh: %s\n' "$*" >&2; exit 1; }
 say "1/8 checking the tools"
 [ "$(uname -s)" = Darwin ] || die "this kit is for a Mac (macOS); on Linux, build from source (hakios-fajita's README)"
 missing=
-for t in python3 fastboot adb 7zz zstd cc curl shasum timeout; do command -v $t >/dev/null || missing="$missing $t"; done
+# (ldid: step 7 signs TrollStore's programs again with it -- tools/jb-trollstore.sh -- and stopped there without it)
+for t in python3 fastboot adb 7zz zstd cc curl shasum timeout ldid; do command -v $t >/dev/null || missing="$missing $t"; done
 [ -z "$missing" ] || die "missing:$missing
   Install Homebrew (https://brew.sh; it installs Apple's Command Line Tools, which have cc), then:
-    brew install python sevenzip zstd coreutils android-platform-tools"
+    brew install python sevenzip zstd coreutils android-platform-tools ldid"
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' || die "python3 is $(python3 -V 2>&1): 3.10 or newer is needed (brew install python)"
 free_gb=$(df -g "$KIT" | awk 'NR==2 {print $4}')
 [ "${free_gb:-0}" -ge 15 ] || die "only ${free_gb} GB free where the kit is: 15 GB are needed"

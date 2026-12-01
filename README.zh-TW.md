@@ -99,7 +99,7 @@ slot。也可以從 Mac 開機，什麼都不刷。
 `hakios-6t-v0.8.7-beta.tar.gz`：
 
 ```sh
-brew install python sevenzip zstd coreutils android-platform-tools
+brew install python sevenzip zstd coreutils android-platform-tools ldid
 tar xzf hakios-6t-v0.8.7-beta.tar.gz && cd hakios-6t-v0.8.7-beta
 ./setup.sh ~/Downloads/iPhone10,3,iPhone10,6_16.5_20F66_Restore.ipsw   # 只跑一次
 ./run.sh        # 從 Mac 開機試用：不刷任何分區

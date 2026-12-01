@@ -101,7 +101,7 @@ You need a **OnePlus 6T** (fajita) with an **unlocked bootloader**, a **Mac** wi
 `hakios-6t-v0.8.7-beta.tar.gz` from the [latest release](https://github.com/kiwiiiii-eth/hakios-fajita/releases/latest):
 
 ```sh
-brew install python sevenzip zstd coreutils android-platform-tools
+brew install python sevenzip zstd coreutils android-platform-tools ldid
 tar xzf hakios-6t-v0.8.7-beta.tar.gz && cd hakios-6t-v0.8.7-beta
 ./setup.sh ~/Downloads/iPhone10,3,iPhone10,6_16.5_20F66_Restore.ipsw   # once
 ./run.sh        # try it from the Mac: nothing is flashed
