@@ -1,7 +1,7 @@
 #!/bin/bash
-# HakiOS on the OnePlus 6T, Beta 0.8.8: a TWRP package of your install, to update an installed phone from TWRP.
+# HakiOS on the OnePlus 6T: a TWRP package of your install, to update an installed phone from TWRP.
 #
-#   ./twrp.sh              → work/out/hakios-6t-v0.8.8-beta-twrp.zip (about 1.5 GB)
+#   ./twrp.sh              → work/out/hakios-6t-<version>-twrp.zip (about 2.5 GB)
 #   (both boot images go in, the notch and the Dynamic Island: the installer asks for one on the volume keys)
 #
 # Run ./setup.sh first. Then: the zip onto a USB stick (FAT32 or exFAT), TWRP started (fastboot boot twrp.img, or the
@@ -18,8 +18,7 @@ KIT=$(cd "$(dirname "$0")" && pwd)
 WORK=${WORK:-$KIT/work}
 K=$WORK/hakios-xnu-kernel
 D=$WORK/hakios-fajita
-VERSION=v0.8.8-beta
-OUT=$WORK/out/hakios-6t-$VERSION-twrp.zip
+VERSION=$(sed -n 's/^DEV_TAG=//p' "$KIT/setup.sh")       # the kit's release, as setup.sh fetches it
 
 say() { echo "$ME: $*"; }
 die() { echo "$ME: $*" >&2; exit 1; }
@@ -30,6 +29,8 @@ SYS=$K/userland/system.apfs
 for t in zip unzip cc python3; do command -v $t >/dev/null || die "missing: $t"; done
 export PATH="$D/hostbin:$PATH"          # sha256sum, as the scripts call it
 if [ ! -d "$K/.git" ]; then export HAKIOS_VERSION_SUFFIX=${HAKIOS_VERSION_SUFFIX:--$VERSION}; fi
+[ -n "$VERSION" ] || die "no DEV_TAG in setup.sh"
+OUT=$WORK/out/hakios-6t-$VERSION-twrp.zip
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 
 # 1. the boot images, as ./install.sh makes them (its step 4): iOS from darwin where it lies (FLASHROOT=1); one with the
