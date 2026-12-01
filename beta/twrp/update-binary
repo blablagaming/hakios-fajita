@@ -4,52 +4,129 @@
 #
 #   1. checks the package (every file against info.txt) before anything is written
 #   2. keeps the boot partition it replaces and darwin's first block next to the package (HakiOS-6T-backup/<serial>/)
-#   3. the system image into darwin as the loader writes it (xnuloader/loader.c, "The system image in darwin"): the
+#   3-5. the system image into darwin as the loader writes it (xnuloader/loader.c, "The system image in darwin"): the
 #      header cleared, the image from 1 MiB on, read back and compared, the header written last -- so that a write cut
 #      short leaves no header, and the loader starts nothing from it
-#   4. the boot image into HakiOS's slot, read back and compared
+#   6. the boot image into HakiOS's slot, read back and compared
 #
 # Nothing else: not the partition table, not darwin past the system area (the data volume, /private/var, is kept), not
 # Android's slot, dtbo or vbmeta. A phone without darwin is not touched: its first install is ./install.sh.
 #
+# On the screen: the banner, the phone and the package, then two questions on the volume keys -- Vol+ install, Vol-
+# preview (every step shown, nothing written: the package checked, the image decompressed, darwin compared with it);
+# then the screen's top, the iPhone X's notch or the Dynamic Island (the package carries both boot images) -- and a bar
+# every 10% of the long steps, from /proc/PID/io of the program doing the work. A buzz at the end.
+#
 # TWRP runs it as: update-binary API OUTFD ZIP. HAKIOS_BYNAME, HAKIOS_TMP and HAKIOS_FD are for a test away from a phone.
-# Numbers past 2^31 are only ever passed to dd and head, never to the shell's arithmetic (32 bits in mksh).
+# Numbers past 2^31 are only ever passed to dd and head, never to the shell's arithmetic (32 bits in mksh): sizes on the
+# screen are in MB of 10^6 bytes, taken by dropping six digits.
 OUTFD=$2
 ZIP=$3
 BYNAME=${HAKIOS_BYNAME:-/dev/block/bootdevice/by-name}
 TMP=${HAKIOS_TMP:-/tmp/hakios}
 FD=${HAKIOS_FD:-/proc/self/fd/$OUTFD}
+T0=$(date +%s)
 
+# --- the screen ----------------------------------------------------------------------------------------------------
 ui() { printf 'ui_print %s\nui_print\n' "$*" > "$FD"; }
 progress() { printf 'set_progress %s\n' "$1" > "$FD"; }
+pct_frac() { if [ "$1" -ge 100 ]; then echo 1; else printf '0.%02d' "$1"; fi; }
+rule() { ui "=========================================="; }
+thin() { ui "------------------------------------------"; }
+kv() { ui "$(printf '%-9s %s' "$1" "$2")"; }
+done_line() { ui "$(printf '      %-26s %s' "$1" "$2")"; }
+bar() { # PERCENT TEXT
+	b_n=$(($1 / 5)); b_s=; b_i=0
+	while [ $b_i -lt 20 ]; do
+		if [ $b_i -lt $b_n ]; then b_s="$b_s#"; else b_s="$b_s-"; fi
+		b_i=$((b_i + 1))
+	done
+	ui "$(printf '      [%s] %3d%% %s' "$b_s" "$1" "$2")"
+}
+banner() {
+	ui " _   _       _    _  ___  ____"
+	ui "| | | | __ _| | _(_)/ _ \\/ ___|"
+	ui "| |_| |/ _\` | |/ / | | | \\___ \\"
+	ui "|  _  | (_| |   <| | |_| |___) |"
+	ui "|_| |_|\\__,_|_|\\_\\_|\\___/|____/"
+	ui "  iOS 16.5 on the OnePlus 6T  |  $VERSION"
+}
+buzz() { # MS
+	if [ -w /sys/class/leds/vibrator/duration ]; then
+		echo "$1" > /sys/class/leds/vibrator/duration && echo 1 > /sys/class/leds/vibrator/activate
+	elif [ -w /sys/class/timed_output/vibrator/enable ]; then
+		echo "$1" > /sys/class/timed_output/vibrator/enable
+	fi 2> /dev/null
+}
+die() { rule; ui "ERROR  $*"; ui "Stopped. Nothing after this step was written."; rule; buzz 120; exit 1; }
 uncache() { sync; echo 3 2> /dev/null > /proc/sys/vm/drop_caches; }     # reads after it come from the flash
-die() { ui "! $*"; ui "! Stopped."; exit 1; }
 sha() { sha256sum | cut -d' ' -f1; }
+mb() { if [ ${#1} -gt 6 ]; then echo "${1%??????}"; else echo 0; fi; }   # bytes, as a string, to MB of 10^6
 
-ui "HakiOS for the OnePlus 6T: update from TWRP"
-for t in unzip dd head sha256sum cmp blockdev getprop readlink grep cut sync date; do
-	command -v $t > /dev/null 2>&1 || die "this recovery has no $t"
-done
+# the volume keys: up, down, or none after SECS (getevent prints one event per line)
+key() { # SECS
+	command -v getevent > /dev/null 2>&1 || { echo none; return; }
+	k_end=$(($(date +%s) + $1))
+	while [ "$(date +%s)" -lt $k_end ]; do
+		if command -v timeout > /dev/null 2>&1; then k_ev=$(timeout 1 getevent -lqc 1 2> /dev/null)
+		else k_ev=$(getevent -lqc 1 2> /dev/null); fi
+		case "$k_ev" in
+		*KEY_VOLUMEUP*DOWN*) echo up; return ;;
+		*KEY_VOLUMEDOWN*DOWN*) echo down; return ;;
+		esac
+	done
+	echo none
+}
+
+# watch JOB NAME FIELD TOTAL_MB FROM TO: while the background job JOB runs, read FIELD (rchar, wchar) of the process
+# NAME in /proc/PID/io; a bar every 10% of TOTAL_MB, TWRP's progress bar from FROM to TO (percent of the whole)
+watch() {
+	w_next=10; w_t0=$(date +%s); w_v=0
+	while kill -0 "$1" 2> /dev/null; do
+		w_pid=$(pidof "$2" 2> /dev/null); w_pid=${w_pid%% *}
+		if [ -n "$w_pid" ]; then
+			w_r=$(grep "^$3:" "/proc/$w_pid/io" 2> /dev/null | cut -d' ' -f2)
+			[ -n "$w_r" ] && w_v=$(mb "$w_r")
+		fi
+		w_p=$((w_v * 100 / $4)); [ $w_p -le 100 ] || w_p=100
+		progress "$(pct_frac $(($5 + ($6 - $5) * w_p / 100)))"
+		while [ $w_next -le $w_p ] && [ $w_next -lt 100 ]; do
+			w_dt=$(($(date +%s) - w_t0)); [ $w_dt -gt 0 ] || w_dt=1
+			bar $w_next "$(printf '%5d MB %4d MB/s' $(($4 * w_next / 100)) $((w_v / w_dt)))"
+			w_next=$((w_next + 10))
+		done
+		sleep 1
+	done
+	w_dt=$(($(date +%s) - w_t0)); [ $w_dt -gt 0 ] || w_dt=1
+	bar 100 "$(printf '%5d MB %4d MB/s' $4 $(($4 / w_dt)))"
+	progress "$(pct_frac $6)"
+}
 
 # --- the package ---------------------------------------------------------------------------------------------------
-rm -rf "$TMP"; mkdir -p "$TMP" || die "no room in $TMP"
-unzip -o -q "$ZIP" hakios/info.txt hakios/header.bin -d "$TMP" || die "the package is damaged (no hakios/info.txt)"
+for t in unzip dd head sha256sum cmp blockdev getprop readlink grep cut sync date pidof sleep; do
+	command -v $t > /dev/null 2>&1 || { ui "ERROR  this recovery has no $t"; exit 1; }
+done
+rm -rf "$TMP"; mkdir -p "$TMP" || { ui "ERROR  no room in $TMP"; exit 1; }
+unzip -o -q "$ZIP" hakios/info.txt hakios/header.bin -d "$TMP" || { ui "ERROR  the package is damaged (no hakios/info.txt)"; exit 1; }
 . "$TMP/hakios/info.txt"
-[ -n "$IMG_SHA256" ] && [ -n "$BOOT_SHA256" ] && [ -n "$HDR_SHA256" ] || die "the package is damaged (info.txt)"
-ui "  $VERSION, system image $IMG_MB MB, boot image $BOOT_MB MB"
+[ -n "$IMG_SHA256" ] && [ -n "$BOOT_SHA256" ] && [ -n "$HDR_SHA256" ] || { ui "ERROR  the package is damaged (info.txt)"; exit 1; }
+
+rule
+banner
+rule
 
 # --- the phone -----------------------------------------------------------------------------------------------------
 phone="$(getprop ro.product.device) $(getprop ro.build.product) $(getprop ro.product.model)"
 case "$phone" in
-*fajita*|*OnePlus6T*|*ONEPLUS\ A6013*|*ONEPLUS\ A6010*) ;;
-*) die "this is for the OnePlus 6T (fajita); this phone says: $phone" ;;
+*fajita*|*OnePlus6T*|*ONEPLUS\ A6013*|*ONEPLUS\ A6010*|*OnePlus\ A6013*|*OnePlus\ A6010*) ;;
+*) die "this is for the OnePlus 6T (fajita); this phone: $phone" ;;
 esac
 DARWIN=$BYNAME/darwin
-[ -e "$DARWIN" ] || die "no partition darwin: this package updates an installed phone; install first with the kit's ./install.sh"
+[ -e "$DARWIN" ] || die "no partition darwin. This package updates an installed phone; install first with the kit's ./install.sh"
 DW=$(readlink -f "$DARWIN")
 sectors=$(blockdev --getsz "$DW") || die "darwin's size does not read"
 dw_mb=$((sectors / 2048))
-[ "$dw_mb" -ge "$MIN_DARWIN_MB" ] || die "darwin is $dw_mb MB: smaller than HakiOS makes it ($MIN_DARWIN_MB MB)"
+[ "$dw_mb" -ge "$MIN_DARWIN_MB" ] || die "darwin is $dw_mb MiB, smaller than HakiOS makes it ($MIN_DARWIN_MB MiB)"
 [ $((IMG_MB + 1)) -le "$SYS_AREA_MB" ] || die "the system image is larger than darwin's system area"
 
 # HakiOS's slot: the one whose boot partition holds HakiOS's loader (its payload says rdsrc=); both: the one TWRP was
@@ -66,65 +143,167 @@ elif [ -n "$B" ]; then TARGET=b
 else die "no slot holds HakiOS: install first with the kit's ./install.sh"
 fi
 BOOT=$BYNAME/boot_$TARGET
-ui "  darwin $dw_mb MB; HakiOS in slot $TARGET (TWRP started from slot ${CUR:-?})"
+NOW=notch
+dd if="$BOOT" bs=1048576 count=64 2> /dev/null | grep -q 'island=1 root_ufs=' && NOW=island     # (the end of its command line)
 
-# --- 1. every file of the package, before anything is written ------------------------------------------------------
-ui "1. checking the package (about a minute)"
-[ "$(sha < "$TMP/hakios/header.bin")" = "$HDR_SHA256" ] || die "the package is damaged (header.bin)"
-[ "$(unzip -p "$ZIP" hakios/boot.img | sha)" = "$BOOT_SHA256" ] || die "the package is damaged (boot.img)"
-[ "$(unzip -p "$ZIP" hakios/system.apfs | sha)" = "$IMG_SHA256" ] || die "the package is damaged (system.apfs): copy it again"
-progress 0.2
+kv "Device" "$(getprop ro.product.model) (fajita), slot $TARGET"
+kv "darwin" "$dw_mb MiB, system area $SYS_AREA_MB MiB"
+kv "Package" "system $IMG_M MB, boot $BOOT_M MB"
+kv "Keeps" "/private/var, Android, dtbo, vbmeta"
+thin
+
+# --- the two questions ---------------------------------------------------------------------------------------------
+ui "  Vol+  Install"
+ui "  Vol-  Preview: every step, nothing written"
+MODE=install
+if command -v getevent > /dev/null 2>&1; then
+	case "$(key 60)" in
+	up) MODE=install ;;
+	down) MODE=preview ;;
+	*) rule; ui "No key in 60 s: nothing was written."; ui "Install the package again to begin."; rule; exit 1 ;;
+	esac
+else
+	ui "  (no getevent here: installing, as swiped)"
+fi
+ui "  > $MODE"
+thin
+SCREEN=$NOW
+if [ -n "$BOOT_I_SHA256" ]; then
+	ui "  Screen top (now: $NOW)"
+	ui "  Vol+  iPhone X notch"
+	ui "  Vol-  Dynamic Island"
+	case "$(key 30)" in
+	up) SCREEN=notch ;;
+	down) SCREEN=island ;;
+	*) ui "  (no key in 30 s: kept as it is)" ;;
+	esac
+	ui "  > $SCREEN"
+	thin
+fi
+if [ "$SCREEN" = island ] && [ -n "$BOOT_I_SHA256" ]; then
+	BIMG=hakios/boot-island.img; BSHA=$BOOT_I_SHA256; BBYTES=$BOOT_I_BYTES; BMB=$BOOT_I_MB
+else
+	BIMG=hakios/boot.img; BSHA=$BOOT_SHA256; BBYTES=$BOOT_BYTES; BMB=$BOOT_MB
+fi
+[ "$MODE" = preview ] && ui "PREVIEW: nothing is written to the phone"
+
+# --- 1. the package --------------------------------------------------------------------------------------------------
+ui "[1/6] Package integrity (sha256)"
+[ "$(sha < "$TMP/hakios/header.bin")" = "$HDR_SHA256" ] || die "header.bin does not match: the package is damaged"
+[ "$(unzip -p "$ZIP" "$BIMG" | sha)" = "$BSHA" ] || die "$(basename $BIMG) does not match: the package is damaged"
+unzip -p "$ZIP" hakios/system.apfs | sha256sum > "$TMP/sum" &
+watch $! sha256sum rchar "$IMG_M" 0 20
+wait
+[ "$(cut -d' ' -f1 < "$TMP/sum")" = "$IMG_SHA256" ] || die "system.apfs does not match: the package is damaged, copy it again"
+done_line "header, boot, system" "OK"
 
 # --- 2. what is replaced, kept ---------------------------------------------------------------------------------------
+ui "[2/6] Backup"
 serial=$(getprop ro.serialno); [ -n "$serial" ] || serial=unknown
-BK="$(dirname "$ZIP")/HakiOS-6T-backup/$serial"
-if ! mkdir -p "$BK" 2> /dev/null || ! touch "$BK/.w" 2> /dev/null; then
-	BK=/tmp/HakiOS-6T-backup/$serial; mkdir -p "$BK" || die "no room for the backup"
-	ui "  (the package's folder is read only, as with adb sideload: the backup is in $BK until TWRP"
-	ui "  restarts; from the computer: adb pull /tmp/HakiOS-6T-backup)"
-fi
-rm -f "$BK/.w"
 stamp=$(date +%Y%m%d-%H%M%S)
-dd if="$BOOT" of="$BK/boot_$TARGET-$stamp.img" bs=1048576 2> /dev/null || die "boot_$TARGET could not be kept"
-dd if="$DW" of="$BK/darwin-block0-$stamp.bin" bs=4096 count=1 2> /dev/null || die "darwin's header could not be kept"
-sync
-ui "2. kept: boot_$TARGET and darwin's header in $BK"
-
-# --- 3. the system image into darwin ---------------------------------------------------------------------------------
-ui "3. writing the system image into darwin (about three minutes)"
-dd if=/dev/zero of="$DW" bs=4096 count=1 conv=notrunc 2> /dev/null && sync || die "darwin's header could not be cleared"
-unzip -p "$ZIP" hakios/system.apfs | dd of="$DW" bs=1048576 seek=1 conv=notrunc 2> /dev/null ||
-	die "writing the system image failed: install the package again (until then HakiOS does not start)"
-if [ "$IMG_PAD" != 0 ]; then
-	dd if=/dev/zero of="$DW" bs=1 seek="$IMG_END" count="$IMG_PAD" conv=notrunc 2> /dev/null || die "padding the image failed"
+case "$stamp" in 19*|200*|201*) stamp="noclock-$(date +%s)" ;; esac      # (TWRP without the time: 1970)
+BK="$(dirname "$ZIP")/HakiOS-6T-backup/$serial"
+if [ "$MODE" = preview ]; then
+	done_line "boot_$TARGET, darwin block 0" "skipped"
+else
+	if ! mkdir -p "$BK" 2> /dev/null || ! touch "$BK/.w" 2> /dev/null; then
+		BK=/tmp/HakiOS-6T-backup/$serial; mkdir -p "$BK" || die "no room for the backup"
+		SIDELOADED=1
+	fi
+	rm -f "$BK/.w"
+	dd if="$BOOT" of="$BK/boot_$TARGET-$stamp.img" bs=1048576 2> /dev/null || die "boot_$TARGET could not be kept"
+	dd if="$DW" of="$BK/darwin-block0-$stamp.bin" bs=4096 count=1 2> /dev/null || die "darwin's header could not be kept"
+	sync
+	done_line "boot_$TARGET, darwin block 0" "kept"
+	ui "      -> $BK"
+	[ -n "$SIDELOADED" ] && ui "      (in RAM until TWRP restarts: adb pull /tmp/HakiOS-6T-backup)"
 fi
-uncache
-progress 0.6
-ui "   reading it back"
-got=$(dd if="$DW" bs=1048576 skip=1 count="$IMG_MB" 2> /dev/null | head -c "$IMG_BYTES" | sha)
-[ "$got" = "$IMG_SHA256" ] || die "the system image read back is not the package's: install the package again (until then HakiOS does not start)"
-dd if="$TMP/hakios/header.bin" of="$DW" bs=4096 count=1 conv=notrunc 2> /dev/null && sync || die "darwin's header could not be written"
-uncache
-dd if="$DW" of="$TMP/header.back" bs=4096 count=1 2> /dev/null
-cmp -s "$TMP/header.back" "$TMP/hakios/header.bin" || die "darwin's header read back is not the package's"
-ui "   written and read back"
-progress 0.85
+progress 0.22
 
-# --- 4. the boot image -------------------------------------------------------------------------------------------------
-ui "4. the boot image into boot_$TARGET"
-unzip -p "$ZIP" hakios/boot.img | dd of="$BOOT" bs=1048576 conv=notrunc 2> /dev/null && sync ||
-	die "writing boot_$TARGET failed: put $BK/boot_$TARGET-$stamp.img back with TWRP's Install Image"
+# --- 3. the header off -----------------------------------------------------------------------------------------------
+ui "[3/6] darwin header (block 0) cleared"
+if [ "$MODE" = preview ]; then
+	done_line "" "skipped"
+else
+	dd if=/dev/zero of="$DW" bs=4096 count=1 conv=notrunc 2> /dev/null && sync || die "darwin's header could not be cleared"
+	done_line "no image claimed until 6" "OK"
+fi
+
+# --- 4. the system image -------------------------------------------------------------------------------------------
+if [ "$MODE" = preview ]; then
+	ui "[4/6] System image decompressed (to nowhere)"
+	unzip -p "$ZIP" hakios/system.apfs | dd of=/dev/null bs=1048576 2> /dev/null &
+	watch $! dd wchar "$IMG_M" 22 60
+	wait
+else
+	ui "[4/6] System image -> darwin @ 1 MiB"
+	unzip -p "$ZIP" hakios/system.apfs | dd of="$DW" bs=1048576 seek=1 conv=notrunc 2> /dev/null &
+	watch $! dd wchar "$IMG_M" 22 60
+	wait
+	if [ "$IMG_PAD" != 0 ]; then
+		dd if=/dev/zero of="$DW" bs=1 seek="$IMG_END" count="$IMG_PAD" conv=notrunc 2> /dev/null || die "padding the image failed"
+	fi
+	sync
+fi
+
+# --- 5. read back ------------------------------------------------------------------------------------------------------
 uncache
-got=$(dd if="$BOOT" bs=1048576 count="$BOOT_MB" 2> /dev/null | head -c "$BOOT_BYTES" | sha)
-[ "$got" = "$BOOT_SHA256" ] || die "boot_$TARGET read back is not the package's: put $BK/boot_$TARGET-$stamp.img back with TWRP's Install Image"
+if [ "$MODE" = preview ]; then
+	ui "[5/6] darwin compared with the package (read only)"
+else
+	ui "[5/6] Read-back verification (sha256)"
+fi
+dd if="$DW" bs=1048576 skip=1 count="$IMG_MB" 2> /dev/null | head -c "$IMG_BYTES" | sha256sum > "$TMP/back" &
+watch $! dd rchar "$IMG_M" 60 85
+wait
+if [ "$(cut -d' ' -f1 < "$TMP/back")" = "$IMG_SHA256" ]; then
+	done_line "darwin == package" "OK"
+elif [ "$MODE" = preview ]; then
+	done_line "darwin holds another image" "(install replaces it)"
+else
+	die "the image read back is not the package's: install the package again (until then HakiOS does not start)"
+fi
+
+# --- 6. the header, the boot image -----------------------------------------------------------------------------------
+ui "[6/6] Header commit, boot_$TARGET ($SCREEN)"
+if [ "$MODE" = preview ]; then
+	done_line "header, boot_$TARGET" "skipped"
+else
+	dd if="$TMP/hakios/header.bin" of="$DW" bs=4096 count=1 conv=notrunc 2> /dev/null && sync || die "darwin's header could not be written"
+	uncache
+	dd if="$DW" of="$TMP/header.back" bs=4096 count=1 2> /dev/null
+	cmp -s "$TMP/header.back" "$TMP/hakios/header.bin" || die "darwin's header read back is not the package's"
+	done_line "header (CRC-32, FNV-1a)" "OK"
+	unzip -p "$ZIP" "$BIMG" | dd of="$BOOT" bs=1048576 conv=notrunc 2> /dev/null && sync ||
+		die "writing boot_$TARGET failed: put $BK/boot_$TARGET-$stamp.img back with TWRP's Install Image"
+	uncache
+	got=$(dd if="$BOOT" bs=1048576 count="$BMB" 2> /dev/null | head -c "$BBYTES" | sha)
+	[ "$got" = "$BSHA" ] || die "boot_$TARGET read back is not the package's: put $BK/boot_$TARGET-$stamp.img back with TWRP's Install Image"
+	done_line "boot_$TARGET flashed, read back" "OK"
+fi
 progress 1
 
-if [ "$TARGET" = "$CUR" ]; then
-	ui "Done. Reboot > System starts HakiOS (slot $TARGET)."
+# --- the end ---------------------------------------------------------------------------------------------------------
+el=$(($(date +%s) - T0))
+rule
+if [ "$MODE" = preview ]; then
+	ui "  PREVIEW COMPLETE  |  ${el} s"
+	ui "  Nothing was written. Install again and"
+	ui "  press Vol+ to install."
+	buzz 60
 else
-	ui "Done. HakiOS is in slot $TARGET, not the active one ($CUR):"
-	case "$TARGET" in a) up=A ;; *) up=B ;; esac
-	ui "Reboot > Slot $up, then Reboot > System."
+	ui "  HakiOS $VERSION INSTALLED  |  ${el} s"
+	ui "  slot $TARGET  |  $SCREEN  |  /private/var kept"
+	if [ "$TARGET" = "$CUR" ]; then
+		ui "  Reboot > System"
+	else
+		case "$TARGET" in a) up=A ;; *) up=B ;; esac
+		ui "  Reboot > Slot $up, then Reboot > System"
+	fi
+	buzz 250
+	sleep 1
+	buzz 120
 fi
+rule
 rm -rf "$TMP"
 exit 0
