@@ -3,6 +3,14 @@
 Every release of HakiOS for the OnePlus 6T. The full notes, with the known issues of each, are in [`releases/`](releases/)
 and on the [releases page](https://github.com/kiwiiiii-eth/hakios-fajita/releases). [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.8.9-beta] — 2026-12-01
+
+### Added
+- `./twrp.sh`: a TWRP package of your install (your own system image), to update an installed phone from TWRP: Vol+ twice installs, Vol- previews, then the notch or the Dynamic Island; each write read back.
+
+### Fixed
+- `./install.sh` copies only a real dtbo and vbmeta from Android's slot: an empty one kept TWRP and Android from starting in HakiOS's slot.
+
 ## [0.8.8-beta] — 2026-12-01
 
 ### Fixed

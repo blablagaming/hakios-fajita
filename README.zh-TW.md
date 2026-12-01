@@ -11,7 +11,7 @@
 [![Stars](https://img.shields.io/github/stars/kiwiiiii-eth/hakios-fajita?color=e3b341)](https://github.com/kiwiiiii-eth/hakios-fajita/stargazers)
 [![Downloads](https://img.shields.io/github/downloads/kiwiiiii-eth/hakios-fajita/total?color=555)](https://github.com/kiwiiiii-eth/hakios-fajita/releases)
 
-[English](README.md) · [安裝說明](beta/README.md#繁體中文) · [版本說明](releases/v0.8.8-beta.md#繁體中文) · [更新紀錄](CHANGELOG.zh-TW.md) · [文件](#文件)
+[English](README.md) · [安裝說明](beta/README.md#繁體中文) · [版本說明](releases/v0.8.9-beta.md#繁體中文) · [更新紀錄](CHANGELOG.zh-TW.md) · [文件](#文件)
 
 🧪 **iOS 26 除錯版（開發中）**：[現況](docs/ios26.zh-TW.md) · [原始碼（`ios26` 分支）](https://github.com/kiwiiiii-eth/hakios-xnu-kernel/tree/ios26)
 
@@ -96,11 +96,11 @@ slot。也可以從 Mac 開機，什麼都不刷。
 
 需要：**已解鎖 bootloader 的 OnePlus 6T**（fajita）、裝好 [Homebrew](https://brew.sh) 的 **Mac**、自己下載的
 **iPhone X iOS 16.5 IPSW**（20F66），以及約 15 GB 空間。從[最新版本](https://github.com/kiwiiiii-eth/hakios-fajita/releases/latest)下載
-`hakios-6t-v0.8.8-beta.tar.gz`：
+`hakios-6t-v0.8.9-beta.tar.gz`：
 
 ```sh
 brew install python sevenzip zstd coreutils android-platform-tools ldid
-tar xzf hakios-6t-v0.8.8-beta.tar.gz && cd hakios-6t-v0.8.8-beta
+tar xzf hakios-6t-v0.8.9-beta.tar.gz && cd hakios-6t-v0.8.9-beta
 ./setup.sh ~/Downloads/iPhone10,3,iPhone10,6_16.5_20F66_Restore.ipsw   # 只跑一次
 ./run.sh        # 從 Mac 開機試用：不刷任何分區
 ./install.sh    # 或安裝到手機：之後按電源鍵直接進 iOS

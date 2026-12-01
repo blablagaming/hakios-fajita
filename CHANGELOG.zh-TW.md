@@ -3,6 +3,14 @@
 HakiOS for OnePlus 6T 的每一個版本。完整說明（含各版已知問題）在 [`releases/`](releases/) 與
 [Releases 頁面](https://github.com/kiwiiiii-eth/hakios-fajita/releases)。[English](CHANGELOG.md)
 
+## [0.8.9-beta] — 2026-12-01
+
+### 新增
+- `./twrp.sh`：把你的安裝（你自己的系統映像）打成 TWRP 刷機包，在 TWRP 裡更新已安裝的手機：音量上按兩下安裝、音量下預覽，再選瀏海或動態島；每次寫入都讀回比對。
+
+### 修正
+- `./install.sh` 只從 Android 那邊複製有效的 dtbo 和 vbmeta：空的 dtbo 會讓 HakiOS 那個 slot 開不了 TWRP 和 Android。
+
 ## [0.8.8-beta] — 2026-12-01
 
 ### 修正
