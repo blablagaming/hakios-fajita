@@ -110,7 +110,7 @@ Options: `TARGET=a|b` the slot; `EXTRA="gnss=1"` more kernel arguments; `DEBUG=1
 - **Stuck?** Hold Power + Volume Up until the fastboot screen, then `./switch.sh android` or `./install.sh` again.
   Holding Volume Down while the phone starts shows HakiOS's boot menu.
 
-Support: [issues](https://github.com/kiwiiiii-eth/hakios-fajita/issues) · X [@0x718_718](https://x.com/0x718_718) · BTC `bc1p6n329lsup5kpyemsvhqen70h0a4nc2ujyxflza5tfw6a4j8r4afq47gf58`
+Support: [issues](https://github.com/kiwiiiii-eth/hakios-fajita/issues) · X [@0x718_718](https://x.com/0x718_718) · ETH `0xec1682e9f297f63407a43f2f29db39bb8f4c8946`
 
 ---
 
@@ -219,4 +219,4 @@ iOS 裡的關機、重新開機都能用，強制重開也安全（磁碟區有�
   回報，附上記錄、你做了什麼、看到什麼（拍下螢幕更好）。
 - **卡住了**：按住「電源＋音量上」到 fastboot 畫面，再跑 `./switch.sh android` 或重跑 `./install.sh`。開機時按住音量下會出現 HakiOS 開機選單。
 
-聯絡與支持：[issues](https://github.com/kiwiiiii-eth/hakios-fajita/issues)・X [@0x718_718](https://x.com/0x718_718)・捐款（BTC）`bc1p6n329lsup5kpyemsvhqen70h0a4nc2ujyxflza5tfw6a4j8r4afq47gf58`
+聯絡與支持：[issues](https://github.com/kiwiiiii-eth/hakios-fajita/issues)・X [@0x718_718](https://x.com/0x718_718)・捐款（ETH）`0xec1682e9f297f63407a43f2f29db39bb8f4c8946`

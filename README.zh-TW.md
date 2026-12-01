@@ -142,7 +142,7 @@ USB 傳入），啟動帶有 6T 驅動的 **XNU**，之後就是 iOS 自己的 `
 ## 聯絡與支持
 
 [GitHub issues](https://github.com/kiwiiiii-eth/hakios-fajita/issues)（請附上記錄、你做了什麼、看到什麼）・
-X [@0x718_718](https://x.com/0x718_718)・捐款（BTC）`bc1p6n329lsup5kpyemsvhqen70h0a4nc2ujyxflza5tfw6a4j8r4afq47gf58`
+X [@0x718_718](https://x.com/0x718_718)・捐款（ETH）`0xec1682e9f297f63407a43f2f29db39bb8f4c8946`
 
 ## 致謝
 

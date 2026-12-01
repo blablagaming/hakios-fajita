@@ -145,7 +145,7 @@ is iOS's own `launchd`, daemons and SpringBoard. Installing adds one partition, 
 ## Support
 
 [GitHub issues](https://github.com/kiwiiiii-eth/hakios-fajita/issues) (with the log, what you did and what you saw) ·
-X [@0x718_718](https://x.com/0x718_718) · BTC `bc1p6n329lsup5kpyemsvhqen70h0a4nc2ujyxflza5tfw6a4j8r4afq47gf58`
+X [@0x718_718](https://x.com/0x718_718) · ETH `0xec1682e9f297f63407a43f2f29db39bb8f4c8946`
 
 ## Credits
 
