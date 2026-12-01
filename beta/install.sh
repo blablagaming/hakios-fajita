@@ -301,11 +301,21 @@ HAKIOS_ROOT=$WORK FLASHROOT=${FLASHROOT:-0} EXTRA="${EXTRA:+$EXTRA }$([ "${ISLAN
 	die "the boot image was not made (see the log)"
 IMG=$WORK/out/hakios-fajita-install.img
 to_abl
+# (only a real dtbo or vbmeta is copied: a phone had a dtbo of zeros in Android's slot, which went into HakiOS's and kept
+# Android's kernels -- TWRP's too -- from starting there: their first stage takes the partitions from the dtbo's overlays)
+part_magic() { head -c 4 "$1" | od -An -tx1 | tr -d ' \n'; }
+part_ok() { case "$1" in dtbo) [ "$(part_magic "$2")" = d7b7ab1e ] ;; vbmeta) [ "$(part_magic "$2")" = 41564230 ] ;; esac; }
 for p in dtbo vbmeta; do
 	if ! cmp -s "$T/${p}_$TARGET.img" "$T/${p}_$ANDROID.img"; then
-		say "   ${p}_$TARGET differs from slot $ANDROID's: flashing slot $ANDROID's"
-		fb flash "${p}_$TARGET" "$T/${p}_$ANDROID.img" >/dev/null || die "flashing ${p}_$TARGET failed"
+		if part_ok $p "$T/${p}_$ANDROID.img"; then
+			say "   ${p}_$TARGET differs from slot $ANDROID's: flashing slot $ANDROID's"
+			fb flash "${p}_$TARGET" "$T/${p}_$ANDROID.img" >/dev/null || die "flashing ${p}_$TARGET failed"
+		else
+			say "   ${p}_$ANDROID is no $p image (it begins $(part_magic "$T/${p}_$ANDROID.img")): ${p}_$TARGET is kept as it is"
+		fi
 	fi
+	part_ok $p "$T/${p}_$TARGET.img" || part_ok $p "$T/${p}_$ANDROID.img" ||
+		say "   NOTE: neither slot has a $p image (HakiOS does not need it, but Android and TWRP do not start without one)"
 done
 fb flash "boot_$TARGET" "$IMG" >/dev/null || die "flashing boot_$TARGET failed"
 # read back through the loader, before the slot is made active
