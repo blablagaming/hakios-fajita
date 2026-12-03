@@ -22,7 +22,7 @@ the phone starts iOS from its storage, as an iPhone does, without reading the 2.
 |---|---|---|
 | 8 GB / 128 GB | ✅ on our phone | about 5.3 GB |
 | 8 GB / 256 GB | ⚪ not yet | about 5.3 GB |
-| 6 GB / 128 GB | 🟡 on an 8 GB phone held to a 6 GB one's memory ([#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)) | about 3.3 GB |
+| 6 GB / 128 GB | ✅ starts iOS on a user's phone, Beta 0.8.7 ([#5](https://github.com/kiwiiiii-eth/hakios-fajita/issues/5)); its cameras not yet | about 3.3 GB |
 | 10 GB / 256 GB (McLaren Edition) | ⚪ not yet | about 5.9 GB |
 
 `./run.sh` (booting from the Mac) works on the 8 and 10 GB models; a 6 GB one has no room in memory for it: install it instead.
@@ -153,7 +153,7 @@ OPiOS（OP 是 OnePlus 的縮寫）讓 OnePlus 6T 跑 iOS 16.5，兩種用法：
 |---|---|---|
 | 8 GB／128 GB | ✅ 我們的手機實測 | 約 5.3 GB |
 | 8 GB／256 GB | ⚪ 還沒有人測 | 約 5.3 GB |
-| 6 GB／128 GB | 🟡 用 8 GB 手機限制成 6 GB 的記憶體來測（[#4](https://github.com/kiwiiiii-eth/hakios-fajita/issues/4)） | 約 3.3 GB |
+| 6 GB／128 GB | ✅ 使用者實機可進 iOS，Beta 0.8.7（[#5](https://github.com/kiwiiiii-eth/hakios-fajita/issues/5)）；相機還不行 | 約 3.3 GB |
 | 10 GB／256 GB（McLaren 版） | ⚪ 還沒有人測 | 約 5.9 GB |
 
 `./run.sh`（從 Mac 開機）可用在 8 GB 和 10 GB 版；6 GB 版的記憶體放不下，請改用安裝。
