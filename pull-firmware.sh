@@ -99,15 +99,26 @@ fi
 
 echo "pull-firmware.sh: fw-gpu $(ls fw-gpu | wc -l | tr -d ' ') files, fw-modem $(find fw-modem -type f | wc -l | tr -d ' '), fw-bt $(ls fw-bt | wc -l | tr -d ' ')"
 # the cameras' module files (drivers/camera/hakios.camera845.c's sensor tables, cam=N; userland/build.sh makes them into
-# camera-<sensor>.tab): /vendor/lib*/camera/com.qti.sensormodule.*.bin, readable by adb's shell user. Optional.
+# camera-<sensor>.tab): /vendor/lib*/camera/com.qti.sensormodule.*.bin; through su as above where adb's shell user may not
+# read them (#5). Optional.
+CAM_DIRS="/vendor/lib64/camera /vendor/lib/camera"
 mkdir -p "$STAGE/camera"
-for d in /vendor/lib64/camera /vendor/lib/camera; do
+for d in $CAM_DIRS; do
 	# (and the cameras' colour tuning, com.qti.tuned.<maker>_<sensor>.bin: tools/camtuning.py makes camera-<sensor>.isp of it)
 	for f in $(adb shell "ls $d/com.qti.sensormodule.*.bin $d/com.qti.tuned.*.bin" 2>/dev/null | tr -d '\r'); do
 		case "$f" in *_fat*.bin|*tuned.default.bin) continue ;; esac
 		adb pull "$f" "$STAGE/camera/" >/dev/null 2>&1 || true
 	done
 done
+if ! ls "$STAGE"/camera/com.qti.sensormodule.*.bin >/dev/null 2>&1 && adb shell "su -c id" 2>/dev/null | grep -q "uid=0"; then
+	S=/data/local/tmp/hakios-cam
+	adb shell "su -c 'sh -c \"rm -rf $S; mkdir -p $S; for d in $CAM_DIRS; do cp \\\$d/com.qti.sensormodule.*.bin \\\$d/com.qti.tuned.*.bin $S/ 2>/dev/null; done;
+		chmod -R a+rX $S\"'" >/dev/null 2>&1 || true
+	rm -rf "$STAGE/camera"; adb pull "$S" "$STAGE/camera" >/dev/null 2>&1 || mkdir -p "$STAGE/camera"
+	adb shell "su -c 'rm -rf $S'" >/dev/null 2>&1 || true
+	rm -f "$STAGE"/camera/*_fat*.bin "$STAGE"/camera/com.qti.tuned.default.bin
+	ls "$STAGE"/camera/com.qti.sensormodule.*.bin >/dev/null 2>&1 && echo "pull-firmware.sh: the camera module files through su"
+fi
 if ls "$STAGE"/camera/com.qti.sensormodule.*.bin >/dev/null 2>&1; then
 	rm -rf fw-camera
 	mkdir -p fw-camera
@@ -115,7 +126,7 @@ if ls "$STAGE"/camera/com.qti.sensormodule.*.bin >/dev/null 2>&1; then
 	cp "$STAGE"/camera/com.qti.tuned.*.bin fw-camera/ 2>/dev/null || true
 	echo "pull-firmware.sh: fw-camera $(ls fw-camera | wc -l | tr -d ' ') module files (the cameras' sensor tables)"
 else
-	echo "pull-firmware.sh: no camera module files on the phone (/vendor/lib*/camera): the cameras (cam=N) have no tables" >&2
+	echo "pull-firmware.sh: no camera module files on the phone (/vendor/lib*/camera, as adb and through su): the cameras (cam=N) have no tables" >&2
 fi
 # against the firmware this release was tested with (their hashes only, firmware.sha256): a difference may still work
 if [ -f "$HERE/firmware.sha256" ]; then
