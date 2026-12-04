@@ -1,9 +1,9 @@
-# OPiOS 16.5 (HakiOS) – OnePlus 6T: test kit (Beta 0.8.9)
+# OPiOS 16.5 (HakiOS) – OnePlus 6T: test kit (Beta 0.9)
 
 OPiOS (OP for OnePlus): iOS 16.5 on a OnePlus 6T, two ways: **from the Mac** (`./run.sh`: everything in RAM, nothing flashed) or **installed**
 (`./install.sh`: the phone starts iOS from its power button and keeps your data; Android stays in its other slot).
 
-[繁體中文](#繁體中文) · [Release notes](https://github.com/kiwiiiii-eth/hakios-fajita/blob/main/releases/v0.8.9-beta.md) · [Issues](https://github.com/kiwiiiii-eth/hakios-fajita/issues)
+[繁體中文](#繁體中文) · [Release notes](https://github.com/kiwiiiii-eth/hakios-fajita/blob/main/releases/v0.9-beta.md) · [Issues](https://github.com/kiwiiiii-eth/hakios-fajita/issues)
 
 ## 1. What you need
 
@@ -88,9 +88,9 @@ Options: `TARGET=a|b` the slot; `EXTRA="gnss=1"` more kernel arguments; `DEBUG=1
 
 For a phone HakiOS is installed on (the first install is `./install.sh`: it makes darwin out of userdata).
 
-1. `./twrp.sh` makes `work/out/hakios-6t-v0.8.9-beta-twrp.zip` (about 2.5 GB). It holds **your** system image, made from your IPSW: keep it to yourself.
+1. `./twrp.sh` makes `work/out/hakios-6t-v0.9-beta-twrp.zip` (about 2.5 GB). It holds **your** system image, made from your IPSW: keep it to yourself.
 2. Start a TWRP made for **OxygenOS 11** from fastboot, e.g. `fastboot boot TWRP-3.6.2_11-OP6xT.img` (the [unified 6/6T build](https://sourceforge.net/projects/oneplus-6-series/files/TWRP/)); the official 3.7.0_9 does not start on OxygenOS 11's firmware.
-3. Put the zip on the phone: a USB stick over OTG (FAT32 or exFAT; a hub that negotiates power can reset every few seconds), or `adb push hakios-6t-v0.8.9-beta-twrp.zip /tmp/`.
+3. Put the zip on the phone: a USB stick over OTG (FAT32 or exFAT; a hub that negotiates power can reset every few seconds), or `adb push hakios-6t-v0.9-beta-twrp.zip /tmp/`.
 4. Install > the zip > swipe. Then the volume keys: **Vol+ twice** installs, **Vol-** previews (every step shown, nothing written); then the screen's top: the notch (Vol+) or the Dynamic Island (Vol-).
 5. Reboot > System.
 
@@ -135,7 +135,7 @@ Support: [issues](https://github.com/kiwiiiii-eth/hakios-fajita/issues) · X [@0
 OPiOS（OP 是 OnePlus 的縮寫）讓 OnePlus 6T 跑 iOS 16.5，兩種用法：**從 Mac 開機**（`./run.sh`：全部在記憶體裡，不刷任何分區），或**安裝到手機**
 （`./install.sh`：按電源鍵就進 iOS，資料存在手機上；Android 留在另一個 slot）。
 
-[English](README.md) · [版本說明](https://github.com/kiwiiiii-eth/hakios-fajita/blob/main/releases/v0.8.9-beta.md#繁體中文) · [問題回報](https://github.com/kiwiiiii-eth/hakios-fajita/issues)
+[English](README.md) · [版本說明](https://github.com/kiwiiiii-eth/hakios-fajita/blob/main/releases/v0.9-beta.md#繁體中文) · [問題回報](https://github.com/kiwiiiii-eth/hakios-fajita/issues)
 
 ## 1. 需要準備
 
@@ -215,9 +215,9 @@ iOS 裡的關機、重新開機都能用，強制重開也安全（磁碟區有�
 
 給已經裝好 HakiOS 的手機（第一次安裝要用 `./install.sh`，它會從 userdata 切出 darwin）。
 
-1. `./twrp.sh` 產生 `work/out/hakios-6t-v0.8.9-beta-twrp.zip`（約 2.5 GB）。裡面是**你自己**用 IPSW 做的系統映像，請勿分享。
+1. `./twrp.sh` 產生 `work/out/hakios-6t-v0.9-beta-twrp.zip`（約 2.5 GB）。裡面是**你自己**用 IPSW 做的系統映像，請勿分享。
 2. 從 fastboot 開一個 **OxygenOS 11 用**的 TWRP，例如 `fastboot boot TWRP-3.6.2_11-OP6xT.img`（[6／6T 通用版](https://sourceforge.net/projects/oneplus-6-series/files/TWRP/)）；官方 3.7.0_9 在 OxygenOS 11 的韌體上開不起來。
-3. 把 zip 放進手機：OTG 隨身碟（FAT32 或 exFAT；會協商供電的 Hub 可能每幾秒重設一次），或 `adb push hakios-6t-v0.8.9-beta-twrp.zip /tmp/`。
+3. 把 zip 放進手機：OTG 隨身碟（FAT32 或 exFAT；會協商供電的 Hub 可能每幾秒重設一次），或 `adb push hakios-6t-v0.9-beta-twrp.zip /tmp/`。
 4. 安裝 → 選 zip → 滑動。接著用音量鍵：**音量上按兩下**安裝，**音量下**預覽（每一步都跑、不寫入）；再選螢幕上緣：瀏海（音量上）或動態島（音量下）。
 5. 重新開機 → 系統。
 

@@ -3,6 +3,19 @@
 Every release of HakiOS for the OnePlus 6T. The full notes, with the known issues of each, are in [`releases/`](releases/)
 and on the [releases page](https://github.com/kiwiiiii-eth/hakios-fajita/releases). [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.9-beta] — 2026-12-04
+
+### Added
+- Files → On My iPhone: folders open, Safari's downloads are saved there, .zip and .tar.gz unzip and open.
+- A new boot screen: the mark and a thin bar that follows the real start, straight into the lock screen.
+
+### Fixed
+- Safari downloads no longer end in an error; Files' folders no longer say "the file doesn't exist".
+- `pull-firmware.sh` copies the camera files through su when adb may not read them (#5).
+
+### Changed
+- A USB network driver in the kernel, off unless asked for (`usb=2`).
+
 ## [0.8.9-beta] — 2026-12-01
 
 ### Added

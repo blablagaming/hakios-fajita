@@ -3,6 +3,19 @@
 HakiOS for OnePlus 6T 的每一個版本。完整說明（含各版已知問題）在 [`releases/`](releases/) 與
 [Releases 頁面](https://github.com/kiwiiiii-eth/hakios-fajita/releases)。[English](CHANGELOG.md)
 
+## [0.9-beta] — 2026-12-04
+
+### 新增
+- 檔案 App → 我的 iPhone：資料夾打得開，Safari 下載的檔案存在這裡，.zip、.tar.gz 可解壓縮並打開。
+- 新開機畫面：標誌加一條細進度條，依實際開機進度前進，直接接到鎖定畫面。
+
+### 修正
+- Safari 下載不會再跳錯誤；檔案 App 的資料夾不會再顯示「檔案不存在」。
+- `pull-firmware.sh` 在 adb 讀不到相機檔時改用 su 複製（#5）。
+
+### 變更
+- 核心內建 USB 網路驅動，預設關閉（`usb=2` 才開）。
+
 ## [0.8.9-beta] — 2026-12-01
 
 ### 新增

@@ -11,11 +11,11 @@
 [![Stars](https://img.shields.io/github/stars/kiwiiiii-eth/hakios-fajita?color=e3b341)](https://github.com/kiwiiiii-eth/hakios-fajita/stargazers)
 [![Downloads](https://img.shields.io/github/downloads/kiwiiiii-eth/hakios-fajita/total?color=555)](https://github.com/kiwiiiii-eth/hakios-fajita/releases)
 
-[繁體中文](README.zh-TW.md) · [Install guide](beta/README.md) · [Release notes](releases/v0.8.9-beta.md) · [Changelog](CHANGELOG.md) · [Docs](#documentation)
+[繁體中文](README.zh-TW.md) · [Install guide](beta/README.md) · [Release notes](releases/v0.9-beta.md) · [Changelog](CHANGELOG.md) · [Docs](#documentation)
 
 🧪 **iOS 26 debug build (in progress)**: [status](docs/ios26.md) · [sources (`ios26` branch)](https://github.com/kiwiiiii-eth/hakios-xnu-kernel/tree/ios26)
 
-<img src="docs/images/bootscreen-phones.png" width="620" alt="The HakiOS boot screen on a OnePlus 6T: the HakiOS name, a progress bar, and the boot's facts at the bottom; next to it the same screen with the loader's log">
+<img src="docs/images/bootscreen-v09.png" width="270" alt="The HakiOS boot screen on a OnePlus 6T: the mark and a thin progress bar that follows the real start, up to the lock screen">
 
 </div>
 
@@ -39,11 +39,12 @@ flashing anything.
 - 📡 **Personal Hotspot** — From Settings or Control Center, as on an iPhone
 - 🎧 **Sound and Bluetooth** — Speaker, microphone, AirPods Pro 2, BLE keyboards
 - 📷 **Cameras** — Main (autofocus, stabiliser) and front
+- 📁 **Files** — On My iPhone opens; Safari's downloads are saved there, and archives unzip and open
 - 💾 **Your data stays** — A 20 GB volume on the phone; back to Android with `./switch.sh android`
 
 ## Status
 
-As seen on the phone in November 2026 (Beta 0.8.5). ✅ works · 🟡 partly · ❌ not yet.
+As seen on the phone in December 2026 (Beta 0.9). ✅ works · 🟡 partly · ❌ not yet.
 Every driver behind these, and how the 6T compares with upstream's phone: [Hardware support](docs/hardware.md).
 
 **System**
@@ -53,6 +54,8 @@ Every driver behind these, and how the 6T compares with upstream's phone: [Hardw
 | Boot, home screen, built-in apps | ✅ | From the power button once installed; Android kept in its own slot |
 | Shut down, restart, storage | ✅ | A restart takes under a minute; a 20 GB data volume |
 | Clock and time zone | ✅ | Kept while off; the time zone from the cellular network |
+| Files (On My iPhone) | ✅ | Folders open; Safari's downloads saved in Downloads; .zip and .tar.gz unpacked and opened |
+| Boot screen | ✅ | Its bar follows the real start, straight into the lock screen |
 
 **Display**
 
@@ -98,11 +101,11 @@ Every driver behind these, and how the 6T compares with upstream's phone: [Hardw
 
 You need a **OnePlus 6T** (fajita) with an **unlocked bootloader**, a **Mac** with [Homebrew](https://brew.sh), Apple's
 **iOS 16.5 IPSW for iPhone X** (build 20F66, downloaded by you) and about 15 GB of free disk. Get
-`hakios-6t-v0.8.9-beta.tar.gz` from the [latest release](https://github.com/kiwiiiii-eth/hakios-fajita/releases/latest):
+`hakios-6t-v0.9-beta.tar.gz` from the [latest release](https://github.com/kiwiiiii-eth/hakios-fajita/releases/latest):
 
 ```sh
 brew install python sevenzip zstd coreutils android-platform-tools ldid
-tar xzf hakios-6t-v0.8.9-beta.tar.gz && cd hakios-6t-v0.8.9-beta
+tar xzf hakios-6t-v0.9-beta.tar.gz && cd hakios-6t-v0.9-beta
 ./setup.sh ~/Downloads/iPhone10,3,iPhone10,6_16.5_20F66_Restore.ipsw   # once
 ./run.sh        # try it from the Mac: nothing is flashed
 ./install.sh    # or install it: the phone then starts iOS by itself

@@ -11,11 +11,11 @@
 [![Stars](https://img.shields.io/github/stars/kiwiiiii-eth/hakios-fajita?color=e3b341)](https://github.com/kiwiiiii-eth/hakios-fajita/stargazers)
 [![Downloads](https://img.shields.io/github/downloads/kiwiiiii-eth/hakios-fajita/total?color=555)](https://github.com/kiwiiiii-eth/hakios-fajita/releases)
 
-[English](README.md) · [安裝說明](beta/README.md#繁體中文) · [版本說明](releases/v0.8.9-beta.md#繁體中文) · [更新紀錄](CHANGELOG.zh-TW.md) · [文件](#文件)
+[English](README.md) · [安裝說明](beta/README.md#繁體中文) · [版本說明](releases/v0.9-beta.md#繁體中文) · [更新紀錄](CHANGELOG.zh-TW.md) · [文件](#文件)
 
 🧪 **iOS 26 除錯版（開發中）**：[現況](docs/ios26.zh-TW.md) · [原始碼（`ios26` 分支）](https://github.com/kiwiiiii-eth/hakios-xnu-kernel/tree/ios26)
 
-<img src="docs/images/bootscreen-phones.png" width="620" alt="OnePlus 6T 上的 HakiOS 開機畫面：HakiOS 字樣、進度條、底部的開機資訊；旁邊是顯示 loader 記錄的除錯版">
+<img src="docs/images/bootscreen-v09.png" width="270" alt="OnePlus 6T 上的 HakiOS 開機畫面：標誌和一條細進度條，依實際開機進度跑到鎖定畫面">
 
 </div>
 
@@ -37,11 +37,12 @@ slot。也可以從 Mac 開機，什麼都不刷。
 - 📡 **個人熱點** — 從「設定」或控制中心打開，跟 iPhone 一樣
 - 🎧 **聲音與藍牙** — 喇叭、麥克風、AirPods Pro 2、BLE 鍵盤
 - 📷 **相機** — 主鏡頭（自動對焦、防手震）與前鏡頭
+- 📁 **檔案 App** — 「我的 iPhone」可以打開；Safari 下載的檔案存在這裡，壓縮檔可以解壓縮並打開
 - 💾 **資料會保留** — 手機上 20 GB 的磁碟區；`./switch.sh android` 隨時切回 Android
 
 ## 功能狀態
 
-2026 年 11 月在實機上確認的結果（Beta 0.8.5）。✅ 可用・🟡 部分可用・❌ 還不能用。
+2026 年 12 月在實機上確認的結果（Beta 0.9）。✅ 可用・🟡 部分可用・❌ 還不能用。
 每一項背後的驅動，以及跟上游參考機的比較：[硬體支援](docs/hardware.zh-TW.md)。
 
 **系統**
@@ -51,6 +52,8 @@ slot。也可以從 Mac 開機，什麼都不刷。
 | 開機、主畫面、內建 App | ✅ | 安裝後按電源鍵開機；Android 留在自己的 slot |
 | 關機、重新開機、儲存空間 | ✅ | 重新開機不到 1 分鐘；20 GB 資料磁碟區 |
 | 時間與時區 | ✅ | 關機時也持續計時；時區跟著行動網路 |
+| 檔案 App（我的 iPhone） | ✅ | 資料夾可以打開；Safari 下載存在「下載項目」；.zip、.tar.gz 可解壓縮並打開 |
+| 開機畫面 | ✅ | 進度條依實際開機進度前進，直接接到鎖定畫面 |
 
 **螢幕**
 
@@ -96,11 +99,11 @@ slot。也可以從 Mac 開機，什麼都不刷。
 
 需要：**已解鎖 bootloader 的 OnePlus 6T**（fajita）、裝好 [Homebrew](https://brew.sh) 的 **Mac**、自己下載的
 **iPhone X iOS 16.5 IPSW**（20F66），以及約 15 GB 空間。從[最新版本](https://github.com/kiwiiiii-eth/hakios-fajita/releases/latest)下載
-`hakios-6t-v0.8.9-beta.tar.gz`：
+`hakios-6t-v0.9-beta.tar.gz`：
 
 ```sh
 brew install python sevenzip zstd coreutils android-platform-tools ldid
-tar xzf hakios-6t-v0.8.9-beta.tar.gz && cd hakios-6t-v0.8.9-beta
+tar xzf hakios-6t-v0.9-beta.tar.gz && cd hakios-6t-v0.9-beta
 ./setup.sh ~/Downloads/iPhone10,3,iPhone10,6_16.5_20F66_Restore.ipsw   # 只跑一次
 ./run.sh        # 從 Mac 開機試用：不刷任何分區
 ./install.sh    # 或安裝到手機：之後按電源鍵直接進 iOS
