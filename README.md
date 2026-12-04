@@ -5,11 +5,11 @@
 **iOS 16.5 on a OnePlus 6T**: the open-source Darwin (XNU) kernel and Apple's own user space on a Snapdragon 845.
 
 [![Release](https://img.shields.io/github/v/release/kiwiiiii-eth/hakios-fajita?include_prereleases&label=release&color=0969da)](https://github.com/kiwiiiii-eth/hakios-fajita/releases/latest)
-![Device](https://img.shields.io/badge/device-OnePlus%206T%20(fajita)-555)
-![iOS](https://img.shields.io/badge/iOS-16.5%20(20F66)-555)
-[![License](https://img.shields.io/badge/license-MIT-555)](LICENSE)
+![Device](https://img.shields.io/badge/device-OnePlus%206T%20(fajita)-eb0029)
+![iOS](https://img.shields.io/badge/iOS-16.5%20(20F66)-8250df)
+[![License](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/kiwiiiii-eth/hakios-fajita?color=e3b341)](https://github.com/kiwiiiii-eth/hakios-fajita/stargazers)
-[![Downloads](https://img.shields.io/github/downloads/kiwiiiii-eth/hakios-fajita/total?color=555)](https://github.com/kiwiiiii-eth/hakios-fajita/releases)
+[![Downloads](https://img.shields.io/github/downloads/kiwiiiii-eth/hakios-fajita/total?color=1b7c83)](https://github.com/kiwiiiii-eth/hakios-fajita/releases)
 
 [繁體中文](README.zh-TW.md) · [Install guide](beta/README.md) · [Release notes](releases/v0.9-beta.md) · [Changelog](CHANGELOG.md) · [Docs](#documentation)
 

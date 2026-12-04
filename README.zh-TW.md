@@ -5,11 +5,11 @@
 **讓 OnePlus 6T 跑 iOS 16.5**：開源的 Darwin（XNU）核心，加上 Apple 原本的使用者空間，跑在 Snapdragon 845 上。
 
 [![Release](https://img.shields.io/github/v/release/kiwiiiii-eth/hakios-fajita?include_prereleases&label=release&color=0969da)](https://github.com/kiwiiiii-eth/hakios-fajita/releases/latest)
-![Device](https://img.shields.io/badge/device-OnePlus%206T%20(fajita)-555)
-![iOS](https://img.shields.io/badge/iOS-16.5%20(20F66)-555)
-[![License](https://img.shields.io/badge/license-MIT-555)](LICENSE)
+![Device](https://img.shields.io/badge/device-OnePlus%206T%20(fajita)-eb0029)
+![iOS](https://img.shields.io/badge/iOS-16.5%20(20F66)-8250df)
+[![License](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/kiwiiiii-eth/hakios-fajita?color=e3b341)](https://github.com/kiwiiiii-eth/hakios-fajita/stargazers)
-[![Downloads](https://img.shields.io/github/downloads/kiwiiiii-eth/hakios-fajita/total?color=555)](https://github.com/kiwiiiii-eth/hakios-fajita/releases)
+[![Downloads](https://img.shields.io/github/downloads/kiwiiiii-eth/hakios-fajita/total?color=1b7c83)](https://github.com/kiwiiiii-eth/hakios-fajita/releases)
 
 [English](README.md) · [安裝說明](beta/README.md#繁體中文) · [版本說明](releases/v0.9-beta.md#繁體中文) · [更新紀錄](CHANGELOG.zh-TW.md) · [文件](#文件)
 
