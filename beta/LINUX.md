@@ -30,9 +30,7 @@ paru -S ldid lzfse
 - `android-tools` + `android-udev` give you `fastboot`/`adb` with the right permissions. Both ABL and
   the HakiOS loader appear as ordinary fastboot devices; `fastboot getvar version` answers `0.5` for
   the loader, the ABL's own version otherwise. That is how you tell which one you're talking to.
-
-Two shell notes that cost us time: the docs' `tools/*.py` examples are zsh-hostile when nothing
-matches (`no matches found`), and the run log contains NUL bytes, so `grep` needs `-a`:
+- The run log contains NUL bytes, so `grep` needs `-a`:
 
 ```sh
 grep -a 'keybagd\|SpringBoard' work/out/logs/run-*.txt
@@ -48,7 +46,7 @@ LDID="$PWD/linuxbin/ldid" ./setup.sh ~/Downloads/iPhone10,3,iPhone10,6_16.5_20F6
 ```
 
 `LDID=` is honoured by `build.sh` (`${LDID:-ldid}`) and is worth passing explicitly: if signing fails
-there, the build used to continue without telling you, which is Trap 1 below.
+there, the build continues without telling you, which is Trap 1 below.
 
 Sanity check when it finishes:
 
@@ -64,16 +62,16 @@ Sanity check when it finishes:
 ./run.sh
 ```
 
-The system image (2587 MB) goes over USB into the phone's RAM; nothing is written to storage and
-`/private/var` is a memory filesystem, so **no Wi-Fi networks are remembered** between runs and there
-is no ssh unless you join one from Settings on each boot.
+The system image (2587 MB) goes over USB into the phone's RAM; nothing is written to the phone's
+storage, and `/private/var` is a memory filesystem, so **no Wi-Fi networks are remembered** between
+runs and there is no ssh unless you join one from Settings on each boot.
 
 Observed timings on our phone: image upload 74 s, then the kernel starts, then roughly four minutes
 to the lock screen. The loader's budget is 3600 s (`loader_return_after`), and a run can be ended
 early with `Ctrl-C`.
 
 This loop is the whole reason Linux porting is tractable here — every experiment is four minutes and
-zero risk to the phone.
+touches nothing on the phone.
 
 ---
 
@@ -89,6 +87,10 @@ The install writes the system image into a new `darwin` partition after Android'
 `boot_b` and makes slot b active; Android stays installed in slot a. Subsequent installs reuse the
 carve ("darwin is there already: nothing erased").
 
+Tested end to end on this phone: `./install.sh`, cable unplugged, cold boot from the power button to
+the lock screen with no host attached. The installed path keeps the keybag on the real data volume,
+so later boots skip `aks_restore` entirely.
+
 ---
 
 ## 5. Known traps
@@ -97,8 +99,8 @@ carve ("darwin is there already: nothing erased").
 
 Reported in [issue #7](https://github.com/kiwiiiii-eth/hakios-fajita/issues/7). The kit as published
 ships `prebuilt/userland/aks_restore` unsigned — sha256 `62b7b421…cffa8ad`, the very file the kit's
-own `SHA256SUMS` lists — and that program is what creates iOS's system keybag on first boot. Without a signature
-AppleKeyStore refuses it:
+own `SHA256SUMS` lists — and that program is what creates iOS's system keybag on first boot. Without
+a signature AppleKeyStore refuses it:
 
 ```
 aks_restore[7]: region 0, not code signed
@@ -116,6 +118,7 @@ for f in prebuilt/userland/aks_restore \
          work/hakios-xnu-kernel/userland/obj/aks_restore \
          work/hakios-xnu-kernel/userland/root/bin/aks_restore; do
   ./linuxbin/ldid -S"$ENT" "$f"
+  ./linuxbin/ldid -e "$f" | grep -q com.apple.keystore.device && echo "$f ok"
 done
 LDID="$PWD/linuxbin/ldid" ./setup.sh <IPSW>     # rebuild the image with it
 ```
@@ -135,9 +138,8 @@ cp SHA256SUMS SHA256SUMS.orig
 shasum -a 256 -c SHA256SUMS        # must print only OK
 ```
 
-Paths in `SHA256SUMS` carry a leading `./`. Say plainly in any write-up that this narrows the
-integrity check to "everything except the files I edited on purpose" — it exists to catch a
-corrupted download, and it still does that for everything else.
+Paths in `SHA256SUMS` carry a leading `./`. Re-blessing narrows the check to "everything except the
+files I edited on purpose"; it still catches a corrupted download for everything else.
 
 ### Trap 3 — boot arguments append, and the last copy wins
 
@@ -157,8 +159,9 @@ alone — it is the configuration `aks_restore` is written for.
 
 With the loader image as shipped, on the same phone:
 
-- **OOS 11 ABL**: `Load Error`, and it rejects LineageOS's own `boot.img` the same way, with
-  `--base 0`; loads with `--base 0x80000000`.
+- **OOS 11 ABL**: with `--base 0` the image fails with `Load Error` — and so does LineageOS's own
+  `boot.img`, which is the tell that the ABL is at fault rather than the image. With
+  `--base 0x80000000` it loads.
 - **OOS 9.0.12 ABL**: loads with either.
 
 If a fresh 11-based phone "can't load the image", that is where to look, not at the image.
